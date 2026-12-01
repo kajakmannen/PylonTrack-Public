@@ -1,0 +1,219 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. These are the single source for colours, typography, spacing,
+ * borders, shadows and breakpoints used through Tailwind utilities.
+ */
+@theme {
+  --color-graphite-950: #07090b;
+  --color-graphite-900: #0b0d10;
+  --color-graphite-850: #111418;
+  --color-graphite-800: #171b21;
+  --color-graphite-700: #232a33;
+  --color-graphite-600: #323b47;
+  --color-graphite-400: #7b8694;
+  --color-graphite-300: #a3adba;
+  --color-graphite-100: #e6ebf1;
+  --color-graphite-50: #f5f7fa;
+
+  --color-navy-950: #050b18;
+  --color-navy-900: #081630;
+  --color-navy-800: #0e2748;
+
+  --color-racing-red: #e11d2a;
+  --color-racing-red-bright: #ff3b47;
+  --color-racing-red-dim: #7f1d1d;
+
+  --color-signal-cyan: #22d3ee;
+  --color-signal-cyan-dim: #0e7490;
+  --color-signal-blue: #3b82f6;
+  --color-signal-blue-dim: #1e3a8a;
+
+  --color-status-complete: #34d399;
+  --color-status-progress: #22d3ee;
+  --color-status-planned: #a3adba;
+  --color-status-experimental: #fbbf24;
+  --color-status-pending: #818cf8;
+  --color-status-blocked: #f87171;
+
+  --font-display:
+    'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans:
+    'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', 'SFMono-Regular', ui-monospace, monospace;
+
+  --shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 20px 40px -20px rgb(0 0 0 / 0.6);
+  --shadow-glow: 0 0 24px -4px rgb(34 211 238 / 0.35);
+
+  --radius-panel: 0.5rem;
+
+  --ease-telemetry: cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  --animate-fade-in: fade-in 0.8s var(--ease-telemetry) both;
+  --animate-lamp-flash: lamp-flash 0.8s step-end infinite;
+}
+
+/* Hard on/off switching, as a flashing signal lamp, rather than a fade. */
+@keyframes lamp-flash {
+  0%,
+  49.9% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-graphite-900);
+    color: var(--color-graphite-100);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    background-color: var(--color-graphite-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal-cyan);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: rgb(34 211 238 / 0.3);
+  }
+
+  /* Opaque defaults. The simulator uses these; public pages override them below. */
+  :root {
+    --surface-panel: var(--color-graphite-850);
+    --surface-footer: var(--color-graphite-950);
+  }
+}
+
+@layer components {
+  .technical-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .surface-panel {
+    background-color: var(--surface-panel);
+  }
+
+  .surface-footer {
+    background-color: var(--surface-footer);
+  }
+
+  /*
+   * Public website only. The fixed artwork shows through translucent panels.
+   * The simulator page does not carry this class, so its surfaces stay opaque.
+   */
+  .public-site {
+    --surface-panel: color-mix(in srgb, var(--color-graphite-900) 84%, transparent);
+    --surface-footer: color-mix(in srgb, var(--color-graphite-950) 82%, transparent);
+  }
+
+  .public-site .surface-panel,
+  .public-site .surface-footer {
+    backdrop-filter: blur(6px);
+  }
+
+  .public-site .page-header {
+    background-color: transparent;
+    background-image:
+      linear-gradient(to right, rgb(7 9 11 / 0.85), rgb(7 9 11 / 0.5) 65%, rgb(7 9 11 / 0.3)),
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size:
+      auto,
+      48px 48px,
+      48px 48px;
+  }
+
+  /* Localised translucent panel behind section intros so text stays legible over the background. */
+  .public-site .section-heading {
+    max-width: 100%;
+    width: fit-content;
+    border-radius: var(--radius-panel);
+    border: 1px solid rgb(51 65 85 / 0.6);
+    background: linear-gradient(90deg, rgb(7 9 11 / 0.72), rgb(7 9 11 / 0.5));
+    padding: 1rem 1.25rem;
+    backdrop-filter: blur(4px);
+  }
+
+  /* Subtle chequered-flag band along the lower edge of public page headers. */
+  .public-site .page-header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 6px;
+    background-image: conic-gradient(
+      var(--color-graphite-50) 25%,
+      var(--color-graphite-950) 0 50%,
+      var(--color-graphite-50) 0 75%,
+      var(--color-graphite-950) 0
+    );
+    background-size: 12px 12px;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .telemetry-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #print-sheet,
+  #print-sheet * {
+    visibility: visible;
+  }
+
+  #print-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    background: #fff;
+    color: #000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

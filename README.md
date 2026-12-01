@@ -1,0 +1,93 @@
+# PylonTrack Public Website
+
+Public website for **PylonTrack**, an experimental engineering initiative exploring pylon-turn timing and detection for model racing aircraft.
+
+> **Development status:** Experimental. This site is a static frontend. It does not imply certification, competition approval, or endorsement by any external organisation.
+
+## Stack
+
+- React 19 and TypeScript (strict)
+- Vite 8
+- Tailwind CSS 4
+- Lucide icons
+- Vitest and Testing Library (unit and component tests)
+- Playwright (browser smoke tests)
+- ESLint (type-aware) and Prettier
+- GitHub Actions and GitHub Pages
+- Hash-based routing (no backend)
+
+## Requirements
+
+- Node.js 26.13.1 (current LTS), pinned in [.nvmrc](./.nvmrc). Other versions are not verified.
+- npm 11 (bundled with Node 26.13.1).
+
+## Local development
+
+The recommended way to run the project on Windows is the launcher, which adds Node.js to the PATH of the current PowerShell process only:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\dev.ps1
+```
+
+The launcher finds Node.js in this order:
+
+1. The folder in the `PYLONTRACK_NODE_DIR` environment variable (the folder that contains `node.exe`).
+2. A `node.exe` already on PATH.
+3. The newest `node-v*` folder under `%LOCALAPPDATA%\PylonTrackTools`.
+
+To run another npm script, pass `-Script`, for example `-Script check` or `-Script test:e2e`.
+
+Without the launcher, with Node.js on PATH:
+
+```powershell
+npm install
+npm run dev
+```
+
+The dev server runs at `http://localhost:5173/`.
+
+## Scripts
+
+| Command                           | Purpose                                                    |
+| --------------------------------- | ---------------------------------------------------------- |
+| `npm run dev`                     | Start the Vite dev server                                  |
+| `npm run build`                   | Type-check and produce the production build in `dist/`     |
+| `npm run preview`                 | Serve the production build locally on port 4173            |
+| `npm run typecheck`               | TypeScript check for app and tooling configs               |
+| `npm run lint`                    | ESLint with type-aware rules                               |
+| `npm run format` / `format:check` | Prettier write / check                                     |
+| `npm run test`                    | Vitest unit and component tests                            |
+| `npm run test:e2e`                | Playwright smoke tests (builds and previews automatically) |
+| `npm run check`                   | Typecheck, lint, format check, and unit tests              |
+
+The first Playwright run needs a browser: `npx playwright install chromium`.
+
+## GitHub Pages
+
+The production build uses the base path `/PylonTrack-Public/`. Override it with `VITE_BASE_PATH` if the site is deployed elsewhere. Routing uses hash URLs (for example `#/technology`), so no server-side rewrites are required.
+
+Deployment is handled by `.github/workflows/pages.yml`. It runs only when started manually (workflow_dispatch). Pushing to `main` never publishes the site. A publish run also requires the `publish` input to be set to true, and it deploys only from `main`. Pages settings, including any environment protection rules for `github-pages`, are an owner action and are not configured by this repository.
+
+## Configuration
+
+Site content lives in `src/content/`:
+
+- `site.ts`: site name, tagline, and development status
+- `links.ts`: external links (Facebook group, YouTube, fundraising, contact). Empty values render as non-clickable "link pending" states.
+- `navigation.ts`: route list
+- `milestones.ts`, `updates.ts`, `media.ts`: development and media data
+
+Content types are defined in `src/types/content.ts`.
+
+## Documentation
+
+- [docs/requirements.md](./docs/requirements.md): approved, public-safe project requirements
+- [AGENTS.md](./AGENTS.md): rules for contributors and automated agents
+- [docs/architecture.md](./docs/architecture.md): structure and design system
+- [docs/work-packages.md](./docs/work-packages.md): work package tracker
+- [docs/development-log.md](./docs/development-log.md): development log
+- [docs/adr/](./docs/adr/): architecture decision records
+
+## Licence
+
+No open-source licence has been granted. `package.json` is marked `UNLICENSED`. Licence selection requires explicit owner approval.

@@ -1,0 +1,28 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.vite/
+*.tsbuildinfo
+*.log
+
+# Environment files and secrets. Only the example template is tracked.
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+credentials*
+secrets*
+
+# Machine-specific local configuration (for example, the local launcher settings).
+.local/
+.vscode/
+.idea/
+
+.DS_Store
+Thumbs.db
