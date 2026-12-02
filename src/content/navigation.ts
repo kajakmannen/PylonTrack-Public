@@ -8,6 +8,11 @@ export const navItems: readonly NavItem[] = [
     description: 'How electronic pylon judging is approached',
   },
   { path: '/simulator', label: 'Live Simulator', description: 'Conceptual race demonstration' },
+  {
+    path: '/accuracy-explorer',
+    label: 'Accuracy Explorer',
+    description: 'Explore theoretical pylon-crossing uncertainty',
+  },
   { path: '/development', label: 'Development', description: 'Milestones and updates' },
   { path: '/media', label: 'Videos', description: 'Project videos on YouTube' },
   { path: '/community', label: 'Community', description: 'Follow and get involved' },

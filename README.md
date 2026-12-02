@@ -68,6 +68,10 @@ The production build uses the base path `/PylonTrack-Public/`. Override it with 
 
 Deployment is handled by `.github/workflows/pages.yml`. It runs only when started manually (workflow_dispatch). Pushing to `main` never publishes the site. A publish run also requires the `publish` input to be set to true, and it deploys only from `main`. Pages settings, including any environment protection rules for `github-pages`, are an owner action and are not configured by this repository.
 
+## Website update log
+
+For every public website update, add a headline, short description, version when applicable, and optional internal link in [`src/content/websiteUpdates.ts`](./src/content/websiteUpdates.ts). Leave `publishedAt` as `null` during development. Production builds omit preview entries. During the owner-approved release, record the successful deployment's actual timestamp in ISO 8601 with `Z` or an explicit offset, and publish the completed entry. For historical updates with an unknown publication time, enter the ISO date. The Home page displays publication times in Europe/Stockholm.
+
 ## Configuration
 
 Site content lives in `src/content/`:

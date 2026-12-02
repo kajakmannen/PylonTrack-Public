@@ -18,12 +18,12 @@ export function Navbar({ currentPath }: NavbarProps) {
   return (
     <header className="sticky top-0 z-40 bg-graphite-900/85 shadow-[inset_0_-2px_0_var(--color-racing-red)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <a href={hrefFor('/')} className="shrink-0">
+        <a href={hrefFor('/')} className="min-w-0 lg:shrink-0">
           <Wordmark />
         </a>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center min-[70rem]:gap-1">
             {navItems.map((item) => {
               const active = item.path === currentPath;
               return (
@@ -31,7 +31,7 @@ export function Navbar({ currentPath }: NavbarProps) {
                   <a
                     href={hrefFor(item.path)}
                     aria-current={active ? 'page' : undefined}
-                    className={`rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+                    className={`rounded-md px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-200 min-[70rem]:px-3 ${
                       active
                         ? 'bg-graphite-800 text-graphite-50 shadow-[inset_0_-2px_0_var(--color-racing-red)]'
                         : 'text-graphite-300 hover:text-graphite-50'

@@ -1,0 +1,91 @@
+import { ArrowUpRight } from 'lucide-react';
+import {
+  formatPublicationDate,
+  latestFirst,
+  type WebsiteUpdate,
+} from '../../content/websiteUpdates';
+import { hrefFor } from '../../lib/router';
+
+function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; featured?: boolean }) {
+  return (
+    <li
+      className={
+        featured
+          ? 'border-l-2 border-l-racing-red bg-graphite-800/45 px-3 py-2.5 sm:px-4'
+          : 'px-3 py-2.5 sm:px-4'
+      }
+    >
+      <article className="space-y-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3
+            className={`font-display font-bold text-graphite-50 ${featured ? 'text-base sm:text-lg' : 'text-sm'}`}
+          >
+            {update.version && `v${update.version} – `}
+            {update.headline}
+          </h3>
+          {update.publishedAt ? (
+            <time dateTime={update.publishedAt} className="text-xs tabular-nums text-graphite-300">
+              {formatPublicationDate(update.publishedAt)}
+            </time>
+          ) : (
+            <span className="text-xs font-semibold text-status-experimental">
+              Unpublished preview
+            </span>
+          )}
+        </div>
+        <p className="text-sm leading-relaxed text-graphite-300">{update.description}</p>
+        {update.link && (
+          <a
+            href={hrefFor(update.link.path)}
+            className="inline-flex items-center gap-1 text-sm font-medium text-signal-cyan underline-offset-4 hover:underline"
+          >
+            {update.link.label}
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          </a>
+        )}
+      </article>
+    </li>
+  );
+}
+
+export function WebsiteUpdates({ updates }: { updates: readonly WebsiteUpdate[] }) {
+  const sorted = latestFirst(updates);
+  const recent = sorted.slice(0, 3);
+  const older = sorted.slice(3);
+  return (
+    <section
+      aria-labelledby="website-updates"
+      className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-7"
+    >
+      <div className="rounded-panel border border-graphite-700 bg-graphite-850/75">
+        <h2
+          id="website-updates"
+          className="border-b border-graphite-700 px-3 py-2 text-sm font-bold text-graphite-100 sm:px-4"
+        >
+          Latest Updates
+        </h2>
+        <ol aria-label="Recent website updates" className="divide-y divide-graphite-700">
+          {recent.map((update, index) => (
+            <UpdateEntry key={update.id} update={update} featured={index === 0} />
+          ))}
+        </ol>
+        {older.length > 0 && (
+          <details className="border-t border-graphite-700">
+            <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-signal-cyan sm:px-4">
+              Full update history
+            </summary>
+            <ol
+              aria-label="Earlier website updates"
+              start={4}
+              className="divide-y divide-graphite-700 border-t border-graphite-700"
+            >
+              {older.map((update) => (
+                <UpdateEntry key={update.id} update={update} />
+              ))}
+            </ol>
+          </details>
+        )}
+      </div>
+    </section>
+  );
+}

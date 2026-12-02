@@ -4,6 +4,7 @@ import { useHashPath, isAppPath } from './lib/router';
 import { HomePage } from './pages/HomePage';
 import { TechnologyPage } from './pages/TechnologyPage';
 import { SimulatorPage } from './pages/SimulatorPage';
+import { AccuracyExplorerPage } from './pages/AccuracyExplorerPage';
 import { DevelopmentPage } from './pages/DevelopmentPage';
 import { MediaPage } from './pages/MediaPage';
 import { CommunityPage } from './pages/CommunityPage';
@@ -37,6 +38,12 @@ const routes: Record<AppPath, RouteDefinition> = {
     title: 'Live Simulator',
     description:
       'A conceptual public demonstration of a pylon race with turn lamps, cuts, judging planes and printable time slips.',
+  },
+  '/accuracy-explorer': {
+    component: AccuracyExplorerPage,
+    title: 'Accuracy Explorer',
+    description:
+      'Explore how flight conditions and assumed timing error affect a theoretical pylon crossing.',
   },
   '/development': {
     component: DevelopmentPage,
