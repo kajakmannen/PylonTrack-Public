@@ -18,7 +18,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
     headline: 'Accuracy Explorer now available',
     description:
       'Explore how flight geometry and assumed measurement uncertainty influence theoretical detection accuracy.',
-    publishedAt: null,
+    publishedAt: '2026-12-02T20:59:58Z',
     link: { path: '/accuracy-explorer', label: 'Open the Accuracy Explorer' },
   },
   {
