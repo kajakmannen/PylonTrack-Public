@@ -38,9 +38,9 @@ describe('Home page website update log', () => {
         .getAllByRole('heading', { level: 3 })
         .map((heading) => heading.textContent),
     ).toEqual([
+      'Upcoming update',
       'First Embedded Firmware Successfully Built',
       'v1.1.0 – Accuracy Explorer now available',
-      'v1.0.0 – PylonTrack website officially launched',
     ]);
     const highlights = within(recent).getByRole('list');
     expect(within(highlights).getAllByRole('listitem')).toHaveLength(6);
@@ -52,6 +52,9 @@ describe('Home page website update log', () => {
     expect(summary.parentElement).not.toHaveAttribute('open');
     fireEvent.click(summary);
     expect(summary.parentElement).toHaveAttribute('open');
+    expect(
+      within(region).getByRole('heading', { name: /PylonTrack website officially launched/ }),
+    ).toBeVisible();
     expect(within(region).getByRole('heading', { name: 'July update' })).toBeVisible();
   });
 });

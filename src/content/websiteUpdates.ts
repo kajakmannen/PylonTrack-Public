@@ -38,7 +38,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
         'The next development phase will focus on UWB packet transmission, reception and precision hardware timestamp acquisition, preparing the system for its first physical bench tests.',
       validationStatus: 'Physical hardware validation remains pending.',
     },
-    publishedAt: '2026-12-03',
+    publishedAt: '2026-12-03T16:51:21Z',
   },
   {
     id: 'accuracy-explorer',
