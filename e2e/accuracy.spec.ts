@@ -99,6 +99,9 @@ test('Accuracy Explorer responds to presets and sliders under the Pages base pat
   await page.goto('./#/');
   const updates = page.getByRole('region', { name: 'Latest Updates' });
   const release = websiteUpdates.find((update) => update.id === 'accuracy-explorer');
+  await expect(updates).toBeVisible();
+  const history = updates.getByText('Full update history', { exact: true });
+  if (await history.isVisible()) await history.click();
   await expect(updates.getByText('Unpublished preview')).toHaveCount(0);
   await expect(
     updates.getByRole('heading', { name: /PylonTrack website officially launched/ }),

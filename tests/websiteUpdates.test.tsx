@@ -1,7 +1,26 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { WebsiteUpdates } from '../src/components/ui/WebsiteUpdates';
-import { formatPublicationDate, websiteUpdates } from '../src/content/websiteUpdates';
+import {
+  formatPublicationDate,
+  websiteUpdates,
+  type WebsiteUpdate,
+} from '../src/content/websiteUpdates';
+
+const latestRelease: WebsiteUpdate = {
+  id: 'latest-release',
+  headline: 'Latest test release',
+  description: 'Latest release summary',
+  version: '2.0.0',
+  publishedAt: '2026-07-11T22:15:00Z',
+  details: {
+    architecture: 'Architecture summary',
+    highlights: ['First highlight', 'Second highlight'],
+    nextPhase: 'Next phase summary',
+    validationStatus: 'Validation pending',
+  },
+  link: { path: '/technology', label: 'Read about the technology' },
+};
 
 describe('Home page website update log', () => {
   it('uses the Swedish local date, time and seasonal zone, preserving date-only entries', () => {
@@ -16,17 +35,29 @@ describe('Home page website update log', () => {
         updates={[
           {
             id: 'older',
-            headline: 'July update',
-            description: 'July changes',
-            publishedAt: '2026-07-01T13:00:00+02:00',
+            headline: 'Older test release',
+            description: 'Older release summary',
+            publishedAt: '2026-07-11T21:59:00Z',
           },
-          ...[...websiteUpdates].reverse(),
           {
-            id: 'preview',
-            headline: 'Upcoming update',
-            description: 'Upcoming changes',
-            publishedAt: null,
+            id: 'date-only-release',
+            headline: 'Date-only test release',
+            description: 'Date-only release summary',
+            publishedAt: '2026-07-12',
           },
+          {
+            id: 'oldest',
+            headline: 'Oldest test release',
+            description: 'Oldest release summary',
+            publishedAt: '2026-06-15',
+          },
+          {
+            id: 'same-day-release',
+            headline: 'Earlier same-day test release',
+            description: 'Same-day release summary',
+            publishedAt: '2026-07-12T00:05:00+02:00',
+          },
+          latestRelease,
         ]}
       />,
     );
@@ -38,23 +69,84 @@ describe('Home page website update log', () => {
         .getAllByRole('heading', { level: 3 })
         .map((heading) => heading.textContent),
     ).toEqual([
-      'Upcoming update',
-      'First Embedded Firmware Successfully Built',
-      'v1.1.0 – Accuracy Explorer now available',
+      'v2.0.0 – Latest test release',
+      'Earlier same-day test release',
+      'Date-only test release',
+    ]);
+    expect(
+      Array.from(recent.querySelectorAll('time'), (time) => [time.dateTime, time.textContent]),
+    ).toEqual([
+      ['2026-07-11T22:15:00Z', '12 July 2026 at 00:15 CEST'],
+      ['2026-07-12T00:05:00+02:00', '12 July 2026 at 00:05 CEST'],
+      ['2026-07-12', '12 July 2026'],
     ]);
     const highlights = within(recent).getByRole('list');
-    expect(within(highlights).getAllByRole('listitem')).toHaveLength(6);
-    expect(within(recent).getByText('Physical hardware validation remains pending.')).toBeVisible();
-    expect(within(region).getByText('Unpublished preview')).toBeInTheDocument();
-    expect(within(region).getByRole('link')).toHaveAttribute('href', '#/accuracy-explorer');
+    expect(
+      within(highlights)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['First highlight', 'Second highlight']);
+    expect(within(recent).getByText('Validation pending')).toBeVisible();
+    expect(within(recent).getByRole('link', { name: 'Read about the technology' })).toHaveAttribute(
+      'href',
+      '#/technology',
+    );
 
     const summary = within(region).getByText('Full update history');
+    const older = within(region).getByRole('list', {
+      name: 'Earlier website updates',
+      hidden: true,
+    });
     expect(summary.parentElement).not.toHaveAttribute('open');
+    expect(older).not.toBeVisible();
     fireEvent.click(summary);
     expect(summary.parentElement).toHaveAttribute('open');
+    expect(older).toBeVisible();
     expect(
-      within(region).getByRole('heading', { name: /PylonTrack website officially launched/ }),
-    ).toBeVisible();
-    expect(within(region).getByRole('heading', { name: 'July update' })).toBeVisible();
+      within(older)
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Older test release', 'Oldest test release']);
+  });
+
+  it('labels an unpublished preview and places it before published releases', () => {
+    render(
+      <WebsiteUpdates
+        updates={[
+          latestRelease,
+          {
+            id: 'preview',
+            headline: 'Upcoming test release',
+            description: 'Preview summary',
+            publishedAt: null,
+          },
+        ]}
+      />,
+    );
+
+    const [preview] = screen.getAllByRole('article');
+    expect(preview).toHaveTextContent('Upcoming test release');
+    expect(preview).toHaveTextContent('Unpublished preview');
+    expect(preview?.querySelector('time')).toBeNull();
+  });
+
+  it('has unique IDs, readable copy and valid publication dates in the production data', () => {
+    const ids = websiteUpdates.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(websiteUpdates.some(({ publishedAt }) => publishedAt !== null)).toBe(true);
+
+    for (const { id, headline, description, publishedAt } of websiteUpdates) {
+      expect(id.trim()).not.toBe('');
+      expect(headline.trim(), id).not.toBe('');
+      expect(description.trim(), id).not.toBe('');
+      if (publishedAt === null) continue;
+
+      expect(publishedAt, id).toMatch(
+        /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?$/,
+      );
+      expect(Number.isFinite(Date.parse(publishedAt)), id).toBe(true);
+      const localDate = publishedAt.slice(0, 10);
+      expect(new Date(localDate).toISOString().slice(0, 10), id).toBe(localDate);
+    }
   });
 });
