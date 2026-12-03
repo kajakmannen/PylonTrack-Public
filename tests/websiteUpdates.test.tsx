@@ -11,9 +11,6 @@ describe('Home page website update log', () => {
   });
 
   it('shows the latest three entries first and expands to reveal older history', () => {
-    const localPreview = websiteUpdates.map((update) =>
-      update.id === 'accuracy-explorer' ? { ...update, publishedAt: null } : update,
-    );
     render(
       <WebsiteUpdates
         updates={[
@@ -23,12 +20,12 @@ describe('Home page website update log', () => {
             description: 'July changes',
             publishedAt: '2026-07-01T13:00:00+02:00',
           },
-          ...localPreview.slice().reverse(),
+          ...[...websiteUpdates].reverse(),
           {
-            id: 'recent',
-            headline: 'December update',
-            description: 'December changes',
-            publishedAt: '2026-12-01T23:30:00Z',
+            id: 'preview',
+            headline: 'Upcoming update',
+            description: 'Upcoming changes',
+            publishedAt: null,
           },
         ]}
       />,
@@ -38,13 +35,16 @@ describe('Home page website update log', () => {
     const recent = within(region).getByRole('list', { name: 'Recent website updates' });
     expect(
       within(recent)
-        .getAllByRole('heading')
+        .getAllByRole('heading', { level: 3 })
         .map((heading) => heading.textContent),
     ).toEqual([
+      'First Embedded Firmware Successfully Built',
       'v1.1.0 – Accuracy Explorer now available',
-      'December update',
       'v1.0.0 – PylonTrack website officially launched',
     ]);
+    const highlights = within(recent).getByRole('list');
+    expect(within(highlights).getAllByRole('listitem')).toHaveLength(6);
+    expect(within(recent).getByText('Physical hardware validation remains pending.')).toBeVisible();
     expect(within(region).getByText('Unpublished preview')).toBeInTheDocument();
     expect(within(region).getByRole('link')).toHaveAttribute('href', '#/accuracy-explorer');
 

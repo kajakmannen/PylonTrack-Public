@@ -103,15 +103,16 @@ test('Accuracy Explorer responds to presets and sliders under the Pages base pat
   await expect(
     updates.getByRole('heading', { name: /PylonTrack website officially launched/ }),
   ).toBeVisible();
+  const releaseHeading = page.getByRole('heading', { name: /v1\.1\.0.*Accuracy Explorer/ });
   if (release?.publishedAt) {
-    await expect(updates.getByRole('heading', { level: 3 }).first()).toHaveText(/v1\.1\.0/);
-    await expect(updates.locator('time').first()).toHaveText(
+    const releaseEntry = updates.getByRole('article').filter({ has: releaseHeading });
+    await expect(releaseEntry.locator('time')).toHaveText(
       formatPublicationDate(release.publishedAt),
     );
-    await updates.getByRole('link', { name: 'Open the Accuracy Explorer' }).click();
+    await releaseEntry.getByRole('link', { name: 'Open the Accuracy Explorer' }).click();
     await expect(page).toHaveURL(/#\/accuracy-explorer$/);
   } else {
-    await expect(updates.getByRole('heading', { name: /v1\.1\.0/ })).toHaveCount(0);
+    await expect(updates.getByRole('article').filter({ has: releaseHeading })).toHaveCount(0);
   }
   expect(errors).toEqual([]);
 });

@@ -7,6 +7,8 @@ import {
 import { hrefFor } from '../../lib/router';
 
 function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; featured?: boolean }) {
+  const { details } = update;
+
   return (
     <li
       className={
@@ -33,7 +35,22 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
             </span>
           )}
         </div>
-        <p className="text-sm leading-relaxed text-graphite-300">{update.description}</p>
+        <p className="max-w-3xl text-sm leading-relaxed text-graphite-300">{update.description}</p>
+        {details && (
+          <div className="max-w-3xl space-y-2 text-sm leading-relaxed text-graphite-300">
+            <p>{details.architecture}</p>
+            <div>
+              <h4 className="font-semibold text-graphite-100">Development highlights</h4>
+              <ul className="grid list-disc gap-x-8 gap-y-1 pl-5 sm:grid-cols-2">
+                {details.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            </div>
+            <p>{details.nextPhase}</p>
+            <p className="font-semibold text-graphite-100">{details.validationStatus}</p>
+          </div>
+        )}
         {update.link && (
           <a
             href={hrefFor(update.link.path)}
