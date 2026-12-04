@@ -8,7 +8,8 @@ export interface WebsiteUpdate {
   details?: {
     introduction: string;
     highlightsTitle: string;
-    highlights: readonly string[];
+    highlights?: readonly string[];
+    figures?: readonly { value: string; label: string }[];
     closing: readonly string[];
     validationStatus?: string;
     showLogo?: boolean;
@@ -16,10 +17,33 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
+  awaitingPublicationTime?: true;
   link?: { path: AppPath; label: string };
 }
 
 export const websiteUpdates: readonly WebsiteUpdate[] = [
+  {
+    id: 'software-development-milestone',
+    version: '1.2.1',
+    headline: 'PylonTrack Reaches Major Software Development Milestone',
+    description:
+      'PylonTrack has reached a significant software development milestone, with more than 56,000 lines of source code across its software, firmware, simulation, verification and mechanical design environments.',
+    details: {
+      introduction:
+        'Approximately 31% of the current codebase is dedicated to automated testing, reflecting the project’s emphasis on systematic engineering and verification.',
+      highlightsTitle: 'Project-authored code snapshot · 4 December 2026',
+      figures: [
+        { value: '56,000+', label: 'Lines of source code' },
+        { value: '31%', label: 'Code dedicated to automated testing' },
+      ],
+      closing: [
+        'Development is now increasingly focused on preparing for physical hardware integration, laboratory measurements and subsequent flight testing.',
+        'While substantial progress has been made in the virtual development environment, real-world UWB measurement performance remains to be validated.',
+      ],
+    },
+    publishedAt: '2026-12-04',
+    awaitingPublicationTime: true,
+  },
   {
     id: 'pt-orbital',
     version: '1.2.0',
@@ -111,7 +135,9 @@ export function formatPublicationDate(value: string): string {
 }
 
 export function latestFirst(updates: readonly WebsiteUpdate[]): WebsiteUpdate[] {
-  return [...updates].sort(({ publishedAt: first }, { publishedAt: second }) => {
+  return [...updates].sort((firstUpdate, secondUpdate) => {
+    const first = firstUpdate.publishedAt;
+    const second = secondUpdate.publishedAt;
     if (first === null) return second === null ? 0 : -1;
     if (second === null) return 1;
     const firstHasTime = first.includes('T');
@@ -119,6 +145,11 @@ export function latestFirst(updates: readonly WebsiteUpdate[]): WebsiteUpdate[] 
     if (firstHasTime && secondHasTime) return Date.parse(second) - Date.parse(first);
     const firstDay = firstHasTime ? localDay.format(new Date(first)) : first;
     const secondDay = secondHasTime ? localDay.format(new Date(second)) : second;
-    return secondDay.localeCompare(firstDay) || Number(secondHasTime) - Number(firstHasTime);
+    return (
+      secondDay.localeCompare(firstDay) ||
+      Number(Boolean(secondUpdate.awaitingPublicationTime)) -
+        Number(Boolean(firstUpdate.awaitingPublicationTime)) ||
+      Number(secondHasTime) - Number(firstHasTime)
+    );
   });
 }

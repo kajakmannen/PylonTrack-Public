@@ -142,3 +142,8 @@
 - Integrated the official PT Orbital PNG artwork into the shared header and footer, Home hero, browser icons and social sharing metadata.
 - Owner acceptance was 8/8 PASS.
 - First published the branding announcement on 4 December 2026 at 21:51 CET. The timestamp comes from the successful GitHub Pages deployment.
+
+## v1.2.1 — Software development milestone
+
+- Owner acceptance was 5/5 PASS.
+- Prepared the announcement with the publication date only. The first successful Pages deployment will supply the exact timestamp.
