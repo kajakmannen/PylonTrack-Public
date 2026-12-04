@@ -41,7 +41,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
       ],
       showLogo: true,
     },
-    publishedAt: '2026-12-04',
+    publishedAt: '2026-12-04T20:51:35Z',
   },
   {
     id: 'first-embedded-firmware',
