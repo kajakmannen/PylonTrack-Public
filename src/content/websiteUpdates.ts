@@ -20,6 +20,7 @@ export interface WebsiteUpdate {
 export const websiteUpdates: readonly WebsiteUpdate[] = [
   {
     id: 'first-embedded-firmware',
+    version: '1.1.1',
     headline: 'First Embedded Firmware Successfully Built',
     description:
       'PylonTrack has reached a major development milestone with the successful build and software verification of its first complete embedded firmware for the selected DWM3001CDK UWB hardware.',

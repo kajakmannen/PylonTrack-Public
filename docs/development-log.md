@@ -131,3 +131,8 @@
 - Publication scope: `main` only, with no tags and no GitHub Release.
 - Pages: deployment uses the `pages.yml` workflow (manual, `publish: true`, ref `main`) with base path `/PylonTrack-Public/`. The `github-pages` environment may require owner approval.
 - Publication scope: the public repository contains only the website source, documentation, tests and workflows. Private engineering material, diagnostics and screenshots are not included.
+
+## v1.1.1 — Website news version correction
+
+- Added the website version to the existing firmware news headline and preserved its publication timestamp of 3 December 2026 at 17:51 CET.
+- Updated the website package metadata and documented the website versioning convention in the README.

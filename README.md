@@ -70,7 +70,15 @@ Deployment is handled by `.github/workflows/pages.yml`. It runs only when starte
 
 ## Website update log
 
-For every public website update, add a headline, short description, version when applicable, and optional internal link in [`src/content/websiteUpdates.ts`](./src/content/websiteUpdates.ts). Leave `publishedAt` as `null` during development. Production builds omit preview entries. During the owner-approved release, record the successful deployment's actual timestamp in ISO 8601 with `Z` or an explicit offset, and publish the completed entry. For historical updates with an unknown publication time, enter the ISO date. The Home page displays publication times in Europe/Stockholm.
+Website versions are independent of firmware versions. Update the version in `package.json` and `package-lock.json` for each public website release.
+
+- Increment the patch version for news entries, content updates and minor public-facing corrections.
+- Increment the minor version for new website features and significant functionality improvements.
+- Increment the major version for fundamental website changes.
+
+Internal test-only maintenance does not require a public website version increment.
+
+For each new public website update, add a headline, short description, website version and optional internal link in [`src/content/websiteUpdates.ts`](./src/content/websiteUpdates.ts). For a correction to an existing entry, edit it in place and preserve its original `publishedAt`. Leave `publishedAt` as `null` while drafting a new entry. Production builds omit preview entries. During the owner-approved release, record the successful deployment's actual timestamp in ISO 8601 with `Z` or an explicit offset, and publish the completed entry. For historical updates with an unknown publication time, enter the ISO date. The Home page displays publication times in Europe/Stockholm.
 
 ## Configuration
 
