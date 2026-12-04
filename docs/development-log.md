@@ -146,4 +146,4 @@
 ## v1.2.1 — Software development milestone
 
 - Owner acceptance was 5/5 PASS.
-- Prepared the announcement with the publication date only. The first successful Pages deployment will supply the exact timestamp.
+- First published the announcement on 4 December 2026 at 22:28 CET. The timestamp comes from the successful GitHub Pages deployment.

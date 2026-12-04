@@ -17,7 +17,6 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
-  awaitingPublicationTime?: true;
   link?: { path: AppPath; label: string };
 }
 
@@ -41,8 +40,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
         'While substantial progress has been made in the virtual development environment, real-world UWB measurement performance remains to be validated.',
       ],
     },
-    publishedAt: '2026-12-04',
-    awaitingPublicationTime: true,
+    publishedAt: '2026-12-04T21:28:42Z',
   },
   {
     id: 'pt-orbital',
@@ -135,9 +133,7 @@ export function formatPublicationDate(value: string): string {
 }
 
 export function latestFirst(updates: readonly WebsiteUpdate[]): WebsiteUpdate[] {
-  return [...updates].sort((firstUpdate, secondUpdate) => {
-    const first = firstUpdate.publishedAt;
-    const second = secondUpdate.publishedAt;
+  return [...updates].sort(({ publishedAt: first }, { publishedAt: second }) => {
     if (first === null) return second === null ? 0 : -1;
     if (second === null) return 1;
     const firstHasTime = first.includes('T');
@@ -145,11 +141,6 @@ export function latestFirst(updates: readonly WebsiteUpdate[]): WebsiteUpdate[] 
     if (firstHasTime && secondHasTime) return Date.parse(second) - Date.parse(first);
     const firstDay = firstHasTime ? localDay.format(new Date(first)) : first;
     const secondDay = secondHasTime ? localDay.format(new Date(second)) : second;
-    return (
-      secondDay.localeCompare(firstDay) ||
-      Number(Boolean(secondUpdate.awaitingPublicationTime)) -
-        Number(Boolean(firstUpdate.awaitingPublicationTime)) ||
-      Number(secondHasTime) - Number(firstHasTime)
-    );
+    return secondDay.localeCompare(firstDay) || Number(secondHasTime) - Number(firstHasTime);
   });
 }
