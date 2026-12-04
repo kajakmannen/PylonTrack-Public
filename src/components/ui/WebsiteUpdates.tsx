@@ -5,6 +5,7 @@ import {
   type WebsiteUpdate,
 } from '../../content/websiteUpdates';
 import { hrefFor } from '../../lib/router';
+import { OrbitalMark } from './OrbitalMark';
 
 function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; featured?: boolean }) {
   const { details } = update;
@@ -38,17 +39,24 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
         <p className="max-w-3xl text-sm leading-relaxed text-graphite-300">{update.description}</p>
         {details && (
           <div className="max-w-3xl space-y-2 text-sm leading-relaxed text-graphite-300">
-            <p>{details.architecture}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
+              <p>{details.introduction}</p>
+              {details.showLogo && <OrbitalMark className="w-24 shrink-0" alt="PT Orbital" />}
+            </div>
             <div>
-              <h4 className="font-semibold text-graphite-100">Development highlights</h4>
+              <h4 className="font-semibold text-graphite-100">{details.highlightsTitle}</h4>
               <ul className="grid list-disc gap-x-8 gap-y-1 pl-5 sm:grid-cols-2">
                 {details.highlights.map((highlight) => (
                   <li key={highlight}>{highlight}</li>
                 ))}
               </ul>
             </div>
-            <p>{details.nextPhase}</p>
-            <p className="font-semibold text-graphite-100">{details.validationStatus}</p>
+            {details.closing.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            {details.validationStatus && (
+              <p className="font-semibold text-graphite-100">{details.validationStatus}</p>
+            )}
           </div>
         )}
         {update.link && (

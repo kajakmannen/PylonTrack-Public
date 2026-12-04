@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { OrbitalMark } from './OrbitalMark';
 import { RacingDivider } from './RacingDivider';
 
 interface HeroProps {
@@ -20,7 +21,10 @@ export function Hero({ eyebrow, title, description, actions, aside }: HeroProps)
       <div className="relative mx-auto grid max-w-7xl gap-8 px-4 pt-12 pb-14 sm:px-6 lg:min-h-[44rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:gap-10 lg:pt-16 lg:pb-12">
         <div className="flex flex-col gap-6 rounded-sm border border-graphite-700/60 bg-graphite-950/45 p-6 sm:p-8 lg:justify-between">
           <div className="flex flex-col gap-5">
-            <p className="telemetry-label text-signal-cyan">{eyebrow}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <OrbitalMark className="w-24 shrink-0 sm:w-28" alt="PylonTrack" />
+              <p className="telemetry-label text-signal-cyan">{eyebrow}</p>
+            </div>
             <h1 className="font-display max-w-3xl text-5xl leading-[0.95] font-black tracking-tight text-graphite-50 uppercase italic sm:text-6xl lg:text-[4.25rem]">
               {title}
             </h1>

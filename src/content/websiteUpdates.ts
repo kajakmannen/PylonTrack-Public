@@ -6,10 +6,12 @@ export interface WebsiteUpdate {
   headline: string;
   description: string;
   details?: {
-    architecture: string;
+    introduction: string;
+    highlightsTitle: string;
     highlights: readonly string[];
-    nextPhase: string;
-    validationStatus: string;
+    closing: readonly string[];
+    validationStatus?: string;
+    showLogo?: boolean;
   };
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
@@ -19,14 +21,38 @@ export interface WebsiteUpdate {
 
 export const websiteUpdates: readonly WebsiteUpdate[] = [
   {
+    id: 'pt-orbital',
+    version: '1.2.0',
+    headline: 'Introducing the Official PylonTrack Visual Identity',
+    description:
+      'PylonTrack has reached another milestone with the introduction of its official visual identity – PT Orbital.',
+    details: {
+      introduction:
+        'The new identity reflects the project’s combination of high-speed pylon racing, precision measurement and modern engineering.',
+      highlightsTitle: 'Branding highlights',
+      highlights: [
+        'Official PylonTrack logo and visual identity.',
+        'Consistent branding across the public website.',
+        'Dedicated logo variants for digital and future physical applications.',
+      ],
+      closing: [
+        'The visual identity establishes a consistent foundation for future PylonTrack software, documentation and physical equipment.',
+        'Engineering development and preparations for physical hardware testing continue.',
+      ],
+      showLogo: true,
+    },
+    publishedAt: '2026-12-04',
+  },
+  {
     id: 'first-embedded-firmware',
     version: '1.1.1',
     headline: 'First Embedded Firmware Successfully Built',
     description:
       'PylonTrack has reached a major development milestone with the successful build and software verification of its first complete embedded firmware for the selected DWM3001CDK UWB hardware.',
     details: {
-      architecture:
+      introduction:
         'The firmware uses a lightweight architecture specifically designed for PylonTrack, without unnecessary protocol stacks or operating system dependencies.',
+      highlightsTitle: 'Development highlights',
       highlights: [
         'Complete embedded firmware successfully compiled and linked.',
         'Reproducible firmware builds verified.',
@@ -35,8 +61,9 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
         'All 80 Hardware Lab tests passed.',
         '38 guided test definitions and six combined test sequences validated.',
       ],
-      nextPhase:
+      closing: [
         'The next development phase will focus on UWB packet transmission, reception and precision hardware timestamp acquisition, preparing the system for its first physical bench tests.',
+      ],
       validationStatus: 'Physical hardware validation remains pending.',
     },
     publishedAt: '2026-12-03T16:51:21Z',

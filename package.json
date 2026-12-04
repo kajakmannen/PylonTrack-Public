@@ -1,6 +1,6 @@
 {
   "name": "pylontrack-public-website",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "description": "Public website for the experimental PylonTrack engineering initiative.",
   "license": "UNLICENSED",

@@ -73,7 +73,7 @@ Deployment is handled by `.github/workflows/pages.yml`. It runs only when starte
 Website versions are independent of firmware versions. Update the version in `package.json` and `package-lock.json` for each public website release.
 
 - Increment the patch version for news entries, content updates and minor public-facing corrections.
-- Increment the minor version for new website features and significant functionality improvements.
+- Increment the minor version for new website features, significant functionality improvements and visual identity updates.
 - Increment the major version for fundamental website changes.
 
 Internal test-only maintenance does not require a public website version increment.

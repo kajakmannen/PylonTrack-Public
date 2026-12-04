@@ -14,9 +14,10 @@ const latestRelease: WebsiteUpdate = {
   version: '2.0.0',
   publishedAt: '2026-07-11T22:15:00Z',
   details: {
-    architecture: 'Architecture summary',
+    introduction: 'Architecture summary',
+    highlightsTitle: 'Development highlights',
     highlights: ['First highlight', 'Second highlight'],
-    nextPhase: 'Next phase summary',
+    closing: ['Next phase summary'],
     validationStatus: 'Validation pending',
   },
   link: { path: '/technology', label: 'Read about the technology' },

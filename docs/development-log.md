@@ -136,3 +136,9 @@
 
 - Added the website version to the existing firmware news headline and preserved its publication timestamp of 3 December 2026 at 17:51 CET.
 - Updated the website package metadata and documented the website versioning convention in the README.
+
+## v1.2.0 — PT Orbital visual identity
+
+- Integrated the official PT Orbital PNG artwork into the shared header and footer, Home hero, browser icons and social sharing metadata.
+- Owner acceptance was 8/8 PASS.
+- Prepared the branding announcement for publication with the date only. The first successful Pages deployment will supply the exact timestamp.
