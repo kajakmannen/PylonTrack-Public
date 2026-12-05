@@ -180,6 +180,7 @@ export function CourseView({
       {aircraft.map((marker) => (
         <g
           key={marker.id}
+          data-aircraft-marker={marker.id}
           transform={`translate(${marker.pose.x.toFixed(2)} ${(-marker.pose.y).toFixed(2)}) rotate(${(
             -(marker.pose.headingRad * 180) / Math.PI
           ).toFixed(2)})`}

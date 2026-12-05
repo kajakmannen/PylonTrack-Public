@@ -47,6 +47,7 @@ export interface SoundPlayer {
   unlock(): void;
   setVolume(volume: number): void;
   play(event: AudioEvent): void;
+  stopCues(): void;
   /** Starts the continuous turn tone. Calls while it is already sounding are ignored. */
   startTurn(): void;
   /** Fades out the continuous turn tone. Safe to call when it is not sounding. */
@@ -59,6 +60,7 @@ export function createSoundPlayer(): SoundPlayer {
   let master: GainNode | null = null;
   let volume = DEFAULT_VOLUME;
   let active: OscillatorNode[] = [];
+  const starter = new Set<OscillatorNode>();
   let turn: { oscillator: OscillatorNode; gain: GainNode } | null = null;
   // Whether the turn tone is wanted. It may be requested before the context has resumed.
   let turnWanted = false;
@@ -66,6 +68,12 @@ export function createSoundPlayer(): SoundPlayer {
   const stopActive = () => {
     for (const oscillator of active) oscillator.stop();
     active = [];
+  };
+
+  const stopCues = () => {
+    stopActive();
+    for (const oscillator of starter) oscillator.stop();
+    starter.clear();
   };
 
   const stopTurnNow = () => {
@@ -116,7 +124,8 @@ export function createSoundPlayer(): SoundPlayer {
 
     play(event) {
       if (context === null || master === null || context.state !== 'running') return;
-      stopActive();
+      const startCue = event.cue === 'start';
+      if (!startCue) stopActive();
       const now = context.currentTime;
       for (const tone of CUE_TONES[event.cue]) {
         const oscillator = context.createOscillator();
@@ -133,12 +142,16 @@ export function createSoundPlayer(): SoundPlayer {
         gain.connect(master);
         oscillator.start(start);
         oscillator.stop(end + 0.01);
-        active.push(oscillator);
+        if (startCue) starter.add(oscillator);
+        else active.push(oscillator);
         oscillator.onended = () => {
+          starter.delete(oscillator);
           active = active.filter((candidate) => candidate !== oscillator);
         };
       }
     },
+
+    stopCues,
 
     startTurn() {
       turnWanted = true;
@@ -166,7 +179,7 @@ export function createSoundPlayer(): SoundPlayer {
 
     close() {
       turnWanted = false;
-      stopActive();
+      stopCues();
       stopTurnNow();
       void context?.close();
       context = null;

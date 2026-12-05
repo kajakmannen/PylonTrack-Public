@@ -22,20 +22,21 @@ export type AudioEvent =
   | { readonly cue: 'cut'; readonly cutNumber: 1 }
   | { readonly cue: 'double-cut'; readonly cutNumber: 2 }
   | { readonly cue: 'countdown'; readonly secondsLeft: number }
-  | { readonly cue: 'start' }
+  | { readonly cue: 'start'; readonly heatMs: number }
   | { readonly cue: 'finish' };
 
 export interface AudioCursor {
   readonly feedId: string | null;
   readonly phase: SessionPhase;
   /** Race time already reported. Events up to and including this time have been emitted. */
-  readonly raceMs: number;
+  readonly raceMs: number | null;
   /** Last countdown second reported during the preparation. */
   readonly countdownSecond: number | null;
 }
 
 export interface AudioOptions {
   readonly countdownSounds: boolean;
+  readonly startOffsetsMs?: readonly number[];
   /**
    * Whether valid passages play a short confirmation cue. Training Mode turns this off because its
    * continuous turn tone replaces the confirmation. Defaults to true.
@@ -54,7 +55,7 @@ function countdownSecondsLeft(session: SessionState): number | null {
 }
 
 export function initialAudioCursor(): AudioCursor {
-  return { feedId: null, phase: 'ready', raceMs: 0, countdownSecond: null };
+  return { feedId: null, phase: 'ready', raceMs: null, countdownSecond: null };
 }
 
 /** Race events of the feed in the half-open window (from, to], in time order. */
@@ -99,8 +100,12 @@ export function advanceAudio(
     events.push({ cue: 'prep-start' });
   }
 
-  if (cursor.phase !== 'racing' && session.phase === 'racing') {
-    events.push({ cue: 'start' });
+  if (session.raceMs !== null) {
+    for (const heatMs of options.startOffsetsMs ?? [0]) {
+      if (heatMs > (cursor.raceMs ?? -1) && heatMs <= session.raceMs) {
+        events.push({ cue: 'start', heatMs });
+      }
+    }
   }
 
   const secondsLeft = countdownSecondsLeft(session);
@@ -121,7 +126,7 @@ export function advanceAudio(
       cursor: {
         feedId,
         phase: session.phase,
-        raceMs: session.raceMs ?? 0,
+        raceMs: session.raceMs,
         countdownSecond: secondsLeft,
       },
       events,
@@ -129,25 +134,18 @@ export function advanceAudio(
   }
 
   if (session.raceMs !== null) {
-    events.push(
-      ...raceEventsBetween(feed, cursor.raceMs, session.raceMs, options.passageCues ?? true),
-    );
-  }
-
-  // Completion is signalled only for an aircraft that finished the race, not one disqualified.
-  if (
-    cursor.phase !== 'finished' &&
-    session.phase === 'finished' &&
-    feed.race.rawFinishMs !== null
-  ) {
-    events.push({ cue: 'finish' });
+    const from = (cursor.raceMs ?? -1) - feed.race.startOffsetMs;
+    const to = session.raceMs - feed.race.startOffsetMs;
+    events.push(...raceEventsBetween(feed, from, to, options.passageCues ?? true));
+    const finish = feed.race.rawFinishMs;
+    if (finish !== null && from < finish && finish <= to) events.push({ cue: 'finish' });
   }
 
   return {
     cursor: {
       feedId,
       phase: session.phase,
-      raceMs: session.raceMs ?? cursor.raceMs,
+      raceMs: session.raceMs,
       countdownSecond: secondsLeft,
     },
     events,

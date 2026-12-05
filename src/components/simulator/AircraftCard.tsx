@@ -1,11 +1,14 @@
 import { formatLapTime, formatPenalty } from '../../simulator/format';
 import { statusLabel } from '../../simulator/results';
 import type { SignalState } from '../../simulator/race';
+import { LapTime } from './LapTime';
+import { LaneDot } from './LaneDot';
 import type { TimingRow } from './TimingTable';
 
 interface AircraftCardProps {
   label: string;
-  colour: string;
+  gridPosition: number;
+  waitingForStart: boolean;
   signals: SignalState;
   timing: TimingRow['timing'];
   totalLaps: number;
@@ -25,7 +28,14 @@ const LABEL_CLASS = 'text-[10px] uppercase tracking-wider text-graphite-400';
  * CUT bar) beside the live timing figures. The round lamp blinks after a double cut until the
  * race is reset. Under reduced motion it stays lit and the DOUBLE CUT text carries the indication.
  */
-export function AircraftCard({ label, colour, signals, timing, totalLaps }: AircraftCardProps) {
+export function AircraftCard({
+  label,
+  gridPosition,
+  waitingForStart,
+  signals,
+  timing,
+  totalLaps,
+}: AircraftCardProps) {
   const roundClass =
     signals.round === 'off'
       ? 'border-graphite-600 bg-graphite-900'
@@ -41,15 +51,11 @@ export function AircraftCard({ label, colour, signals, timing, totalLaps }: Airc
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-graphite-50">
-          <span
-            aria-hidden="true"
-            className="size-3 rounded-full"
-            style={{ backgroundColor: colour }}
-          />
+          <LaneDot gridPosition={gridPosition} className="size-6" />
           {label}
         </h2>
         <span className={`text-xs font-semibold ${STATUS_CLASS[timing.status]}`}>
-          {statusLabel({ status: timing.status, cutCount: timing.cutCount })}
+          {waitingForStart ? 'Waiting for start' : statusLabel(timing)}
         </span>
       </div>
 
@@ -90,11 +96,13 @@ export function AircraftCard({ label, colour, signals, timing, totalLaps }: Airc
           </div>
           <div>
             <dt className={LABEL_CLASS}>Last lap</dt>
-            <dd>{formatLapTime(timing.lastLapMs)}</dd>
+            <dd>
+              <LapTime lap={timing.lapHistory.at(-1)} />
+            </dd>
           </div>
           <div>
-            <dt className={LABEL_CLASS}>Best lap</dt>
-            <dd>{formatLapTime(timing.bestLapMs)}</dd>
+            <dt className={LABEL_CLASS}>Best clean lap</dt>
+            <dd>{formatLapTime(timing.bestCleanLapMs)}</dd>
           </div>
           <div>
             <dt className={LABEL_CLASS}>Penalty</dt>

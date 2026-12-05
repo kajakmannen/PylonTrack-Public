@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { Button } from '../ui/Button';
 import { TechnicalPanel } from '../ui/Panels';
 import {
@@ -9,6 +9,7 @@ import {
   type CourseTrail,
 } from './CourseView';
 import { AircraftCard } from './AircraftCard';
+import { LaneDot } from './LaneDot';
 import { TimingTable, type TimingRow } from './TimingTable';
 import { PrintSheet, ResultsPanel, type PrintDocument } from './ResultsPanel';
 import { DEFAULT_COURSE_OPTIONS, createCourse } from '../../simulator/geometry';
@@ -31,6 +32,7 @@ import {
   DEMO_LAP_COUNT,
   STARTER_JUMP_TARGET_MS,
   advanceSession,
+  aircraftElapsedMs,
   buildAircraftRace,
   createSession,
   courseForAircraft,
@@ -55,12 +57,16 @@ import {
   type ScenarioId,
   type SimulatorMode,
 } from '../../simulator/scenarios';
-import { buildResults, buildResultsCsv } from '../../simulator/results';
+import { buildResults, buildResultsCsv, type HeatIdentification } from '../../simulator/results';
 import { formatCountdown, formatRaceClock } from '../../simulator/format';
+import { laneColour } from '../../simulator/lanes';
 import { simulatorAnalyticsEvent, trackEvent } from '../../lib/analytics';
 
 const REFERENCE_COURSE = createCourse({ ...DEFAULT_COURSE_OPTIONS, raceLaps: DEMO_LAP_COUNT });
-const AIRCRAFT_COLOURS = ['#22d3ee', '#fbbf24', '#e6ebf1'] as const;
+const RACE_NUMBER_FIELDS = [
+  { key: 'round', label: 'Round' },
+  { key: 'heat', label: 'Heat' },
+] as const;
 const TRAIL_STEP_MS = 400;
 const TRAIL_COUNT = 12;
 const ZOOM_LEVELS = [1, 1.5, 2, 3] as const;
@@ -75,8 +81,8 @@ const MODE_LABELS: Record<SimulatorMode, string> = {
 };
 const MAX_FRAME_MS = 250;
 
-function colourFor(index: number): string {
-  return AIRCRAFT_COLOURS[index % AIRCRAFT_COLOURS.length] ?? AIRCRAFT_COLOURS[0];
+function validRaceNumber(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 1;
 }
 
 function statusMessage(session: SessionState, finishMs: number): string {
@@ -100,6 +106,8 @@ export function LiveSimulator() {
   const [mode, setMode] = useState<SimulatorMode>('training');
   const [scenarioId, setScenarioId] = useState<ScenarioId>(DEFAULT_SCENARIO.training);
   const [session, setSession] = useState<SessionState>(createSession);
+  const [raceNumbers, setRaceNumbers] = useState({ round: '1', heat: '1' });
+  const [startedHeat, setStartedHeat] = useState<HeatIdentification | null>(null);
   const [manualCuts, setManualCuts] = useState<readonly CutPlan[]>([]);
   const [soundOn, setSoundOn] = useState(true);
   const [volume, setVolume] = useState(Math.round(DEFAULT_VOLUME * 100));
@@ -115,6 +123,9 @@ export function LiveSimulator() {
   const cursorRef = useRef<AudioCursor>(initialAudioCursor());
   const previousPhase = useRef(session.phase);
   const phase = session.phase;
+  const round = Number(raceNumbers.round);
+  const heat = Number(raceNumbers.heat);
+  const validRaceNumbers = validRaceNumber(round) && validRaceNumber(heat);
 
   useEffect(() => {
     const event = simulatorAnalyticsEvent(previousPhase.current, phase, mode);
@@ -170,6 +181,7 @@ export function LiveSimulator() {
     const advance = advanceAudio(cursorRef.current, session, feed, {
       countdownSounds,
       passageCues: mode !== 'training',
+      startOffsetsMs: aircraft.map(({ race }) => race.startOffsetMs),
     });
     cursorRef.current = advance.cursor;
     if (!soundOn) return;
@@ -178,15 +190,18 @@ export function LiveSimulator() {
         const word = countdownWord(event.secondsLeft);
         if (word !== null && speaker.speak(word)) continue;
       }
-      if (event.cue === 'start') speaker.speak('zero');
+      if (event.cue === 'start' && event.heatMs === 0 && countdownSounds) speaker.speak('zero');
       player.play(event);
     }
-  }, [session, feed, mode, soundOn, countdownSounds, player, speaker]);
+  }, [session, aircraft, feed, mode, soundOn, countdownSounds, player, speaker]);
 
   // Training Mode only. The tone is on while the aircraft is on the far side of a judging plane.
   // Cleanup stops it on mute, reset, mode change and unmount.
   const turnActive =
-    mode === 'training' && soundOn && feed !== null && turnPylonAt(feed.race, raceMs) !== null;
+    mode === 'training' &&
+    soundOn &&
+    feed !== null &&
+    turnPylonAt(feed.race, aircraftElapsedMs(raceMs, feed.race.startOffsetMs)) !== null;
   useEffect(() => {
     if (!turnActive) return undefined;
     player.startTurn();
@@ -210,7 +225,9 @@ export function LiveSimulator() {
 
   const resetRace = () => {
     speaker.cancel();
+    player.stopCues();
     setSession(createSession());
+    setStartedHeat(null);
     setManualCuts([]);
     cursorRef.current = initialAudioCursor();
   };
@@ -229,14 +246,19 @@ export function LiveSimulator() {
   };
 
   const startRace = () => {
+    if (phase !== 'ready' || !validRaceNumbers) return;
     player.unlock();
+    setStartedHeat({ round, heat });
     setSession((state) => startPreparation(state));
   };
 
   const trainingRace = aircraft[0]?.race;
+  const trainingRaceMs = trainingRace
+    ? aircraftElapsedMs(raceMs, trainingRace.startOffsetMs)
+    : null;
   const manualPlan =
-    mode === 'training' && trainingRace && session.phase === 'racing' && raceMs !== null
-      ? nextCutPlan(trainingRace, raceMs, CUT_LEAD_MS)
+    mode === 'training' && trainingRace && session.phase === 'racing' && trainingRaceMs !== null
+      ? nextCutPlan(trainingRace, trainingRaceMs, CUT_LEAD_MS)
       : null;
 
   const registerCut = () => {
@@ -245,16 +267,41 @@ export function LiveSimulator() {
 
   const finished = session.phase === 'finished';
   const results = useMemo(
-    () => (finished ? buildResults(aircraft, finishMs) : []),
-    [finished, aircraft, finishMs],
+    () => (finished && startedHeat ? buildResults(aircraft, finishMs, startedHeat) : []),
+    [finished, aircraft, finishMs, startedHeat],
   );
 
-  const printWith = (doc: PrintDocument) => {
+  const printWith = async (doc: PrintDocument) => {
+    if (printDoc !== null) return;
     flushSync(() => {
       setPrintDoc(doc);
     });
-    window.print();
-    setPrintDoc(null);
+    const sheet = document.getElementById('print-sheet');
+    let pageSize: HTMLStyleElement | undefined;
+    const finishPrint = () => {
+      window.removeEventListener('afterprint', finishPrint);
+      pageSize?.remove();
+      setPrintDoc(null);
+    };
+    try {
+      if (doc.kind === 'slip' && sheet) {
+        await sheet
+          .querySelector('img')
+          ?.decode()
+          .catch(() => undefined);
+        if (!sheet.isConnected) return;
+        // CSS pixels are 1/96 inch. Round up with room for browser pagination rounding.
+        const heightMm = Math.ceil((sheet.getBoundingClientRect().height * 25.4) / 96) + 1;
+        pageSize = document.createElement('style');
+        pageSize.textContent = `@page { size: 80mm ${String(heightMm)}mm; margin: 0; }`;
+        document.head.append(pageSize);
+      }
+      window.addEventListener('afterprint', finishPrint, { once: true });
+      window.print();
+    } catch (error) {
+      finishPrint();
+      throw error;
+    }
   };
 
   const exportCsv = () => {
@@ -271,30 +318,33 @@ export function LiveSimulator() {
     }, 0);
   };
 
-  const rows: TimingRow[] = aircraft.map((entry) => ({
+  const aircraftTimes = aircraft.map(({ race }) => aircraftElapsedMs(raceMs, race.startOffsetMs));
+  const rows: TimingRow[] = aircraft.map((entry, index) => ({
     id: entry.spec.id,
     label: entry.spec.label,
-    timing: timingAt(entry.race, raceMs),
+    gridPosition: entry.spec.gridPosition,
+    waitingForStart: raceMs !== null && aircraftTimes[index] === null,
+    timing: timingAt(entry.race, aircraftTimes[index] ?? null),
   }));
 
   const markers: CourseAircraftMarker[] = aircraft.map((entry, index) => ({
     id: entry.spec.id,
     label: entry.spec.label,
-    pose: poseAt(entry.race, raceMs),
-    colour: colourFor(index),
+    pose: poseAt(entry.race, aircraftTimes[index] ?? null),
+    colour: laneColour(entry.spec.gridPosition)?.hex ?? 'currentColor',
   }));
 
-  const flightPaths: CourseFlightPath[] = aircraft.map((entry, index) => ({
+  const flightPaths: CourseFlightPath[] = aircraft.map((entry) => ({
     id: entry.spec.id,
-    colour: colourFor(index),
+    colour: laneColour(entry.spec.gridPosition)?.hex ?? 'currentColor',
     course: entry.course,
   }));
 
   const trails: CourseTrail[] | undefined = showTrails
     ? aircraft.map((entry, index) => ({
         id: entry.spec.id,
-        colour: colourFor(index),
-        poses: trailAt(entry.race, raceMs, TRAIL_STEP_MS, TRAIL_COUNT),
+        colour: laneColour(entry.spec.gridPosition)?.hex ?? 'currentColor',
+        poses: trailAt(entry.race, aircraftTimes[index] ?? null, TRAIL_STEP_MS, TRAIL_COUNT),
       }))
     : undefined;
 
@@ -336,8 +386,38 @@ export function LiveSimulator() {
         {activeScenario ? (
           <p className="text-xs text-graphite-300">{activeScenario.description}</p>
         ) : null}
+        <div
+          role="group"
+          aria-label="Round and heat for the next start"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-graphite-100"
+        >
+          {RACE_NUMBER_FIELDS.map(({ key, label }) => (
+            <label key={key} className="flex items-center gap-2">
+              {label}
+              <input
+                type="number"
+                min={1}
+                step={1}
+                required
+                value={raceNumbers[key]}
+                aria-invalid={!validRaceNumber(Number(raceNumbers[key]))}
+                aria-describedby={validRaceNumbers ? undefined : 'race-number-validation'}
+                onChange={(event) => {
+                  const { value } = event.currentTarget;
+                  setRaceNumbers((current) => ({ ...current, [key]: value }));
+                }}
+                className="w-16 rounded border border-graphite-600 bg-graphite-950 px-2 py-1 font-mono"
+              />
+            </label>
+          ))}
+          {!validRaceNumbers ? (
+            <p id="race-number-validation" className="text-xs text-status-experimental">
+              Enter a positive whole number for Round and Heat.
+            </p>
+          ) : null}
+        </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-3 border-t border-graphite-800 pt-3">
-          <Button onClick={startRace} disabled={session.phase !== 'ready'}>
+          <Button onClick={startRace} disabled={phase !== 'ready' || !validRaceNumbers}>
             Start 60 s preparation
           </Button>
           <Button
@@ -372,6 +452,7 @@ export function LiveSimulator() {
                     player.unlock();
                   } else {
                     speaker.cancel();
+                    player.stopCues();
                   }
                   setSoundOn(event.target.checked);
                 }}
@@ -420,8 +501,12 @@ export function LiveSimulator() {
                 >
                   <option value="none">None</option>
                   {aircraft.map((entry) => (
-                    <option key={entry.spec.id} value={entry.spec.id}>
-                      {entry.spec.label}
+                    <option
+                      key={entry.spec.id}
+                      value={entry.spec.id}
+                      style={{ color: laneColour(entry.spec.gridPosition)?.hex }}
+                    >
+                      {entry.spec.label} · {laneColour(entry.spec.gridPosition)?.label}
                     </option>
                   ))}
                 </select>
@@ -576,15 +661,11 @@ export function LiveSimulator() {
               </div>
             </div>
             <ul className="mt-4 grid gap-2 text-xs text-graphite-100 sm:grid-cols-3">
-              {aircraft.map((entry, index) => (
+              {aircraft.map((entry) => (
                 <li key={entry.spec.id} className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="h-3 w-3 rounded-full"
-                    style={{ backgroundColor: colourFor(index) }}
-                  />
+                  <LaneDot gridPosition={entry.spec.gridPosition} className="size-3" />
                   <span>
-                    {`${entry.spec.label} · ${String(entry.spec.speedKmh)} km/h · R${String(entry.spec.roundingRadiusM)} m · grid ${String(entry.spec.gridPosition)}`}
+                    {`${entry.spec.label} · Lane ${String(entry.spec.gridPosition)} ${laneColour(entry.spec.gridPosition)?.label ?? ''} · ${String(entry.spec.speedKmh)} km/h · R${String(entry.spec.roundingRadiusM)} m`}
                   </span>
                 </li>
               ))}
@@ -597,9 +678,10 @@ export function LiveSimulator() {
             <AircraftCard
               key={entry.spec.id}
               label={entry.spec.label}
-              colour={colourFor(index)}
-              signals={signalsAt(entry.race, raceMs)}
-              timing={rows[index]?.timing ?? timingAt(entry.race, raceMs)}
+              gridPosition={entry.spec.gridPosition}
+              waitingForStart={raceMs !== null && aircraftTimes[index] === null}
+              signals={signalsAt(entry.race, aircraftTimes[index] ?? null)}
+              timing={rows[index]?.timing ?? timingAt(entry.race, aircraftTimes[index] ?? null)}
               totalLaps={scenario.laps}
             />
           ))}
@@ -618,10 +700,16 @@ export function LiveSimulator() {
               results={results}
               laps={scenario.laps}
               onPrintSlip={(result) => {
-                printWith({ kind: 'slip', result, laps: scenario.laps });
+                void printWith({
+                  kind: 'slip',
+                  result,
+                  modeLabel: MODE_LABELS[mode],
+                  scenarioLabel: activeScenario?.label ?? scenarioId,
+                  printedAt: new Date().toISOString(),
+                });
               }}
               onPrintHeat={() => {
-                printWith({
+                void printWith({
                   kind: 'heat',
                   results,
                   laps: scenario.laps,
@@ -634,7 +722,7 @@ export function LiveSimulator() {
         ) : null}
       </div>
 
-      {printDoc ? <PrintSheet document={printDoc} /> : null}
+      {printDoc ? createPortal(<PrintSheet document={printDoc} />, document.body) : null}
     </div>
   );
 }

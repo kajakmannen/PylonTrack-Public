@@ -161,3 +161,13 @@
 - Configured the registered Umami Cloud website ID and the owner-approved public controller name and privacy contact. Collection requires opt-in on the live site. The footer will show dated public aggregates once the first reviewed snapshot is available.
 - Documented the private dashboard, consent and manual aggregate reporting in [analytics.md](./analytics.md).
 - First published the announcement on 5 December 2026 at 09:19:29 CET, when consent-based collection became available on the live site. The timestamp comes from the successful GitHub Pages deployment.
+
+## v1.2.4 — Simulator lap timing display
+
+- Completed lap records include the lap number, elapsed milliseconds and cut count from the aircraft's registered judging events. The timing history identifies cut laps and highlights the shortest clean lap or tied clean laps.
+- Completed laps include P1 Reaction Time from the associated entry and exit crossings. The displayed average uses valid measurements from completed laps at their original precision.
+- Individual time slips use an 80 mm monochrome receipt layout and list CUT 2 separately from completed laps. CSV exports keep the existing millisecond and cut count fields. `best_lap_ms` reports the best clean lap. The appended `lap_N_p1_reaction_s` and `avg_p1_reaction_s` fields store numeric seconds, and `terminal_cut_lap` identifies the lap interrupted by a second cut.
+- Owner acceptance was 9/9 PASS. The owner approved publication to GitHub Pages.
+- Round and Heat default to 1 and are captured together when preparation starts. Individual slips identify the round, heat, starting lane and available aircraft colour. CSV rows include `round_number` and `heat_number`.
+- Full heats release lanes at 0, 1000 and 2000 ms on the heat clock. Timing, judging events and the receipt flight log use each aircraft's start as zero. CSV exports the start offset and lane colour.
+- The individual Slip action keeps the compact print layout mounted through the browser print lifecycle. The receipt includes separate lap details for P1 crossings, cumulative time and pylon-specific cuts.

@@ -27,6 +27,7 @@ const CANCEL_NOMINAL_SHIFT_M: Point = {
 export const DEMO_LAP_COUNT = 10;
 export const PREPARATION_COUNTDOWN_MS = 60_000;
 export const STARTER_JUMP_TARGET_MS = 10_000;
+const START_INTERVAL_MS = 1_000;
 
 /**
  * Clearance (metres) kept between a scripted cut's turn circle and the judging plane. The turn
@@ -62,18 +63,25 @@ export interface DeepRecoveryPlan {
 /** Corner-centre shift for the deep recovery: 25 m deeper than the nominal P2 corner, along the course y axis. */
 export const DEEP_RECOVERY_SHIFT_M: Readonly<{ x: number; y: number }> = { x: 0, y: -25 };
 
-export interface RaceEvent {
-  readonly kind: 'passage' | 'cut';
+interface PassageTime {
   readonly lap: number;
   readonly pylon: PylonId;
   readonly timeMs: number;
-  /** One-based cut number for cut events. */
-  readonly cutNumber?: 1 | 2;
+}
+
+export type CutEvent = PassageTime & { readonly kind: 'cut'; readonly cutNumber: 1 | 2 };
+export type RaceEvent = (PassageTime & { readonly kind: 'passage' }) | CutEvent;
+
+interface P1Passage {
+  readonly entryMs: number;
+  readonly exitMs: number;
 }
 
 export interface AircraftRace {
   readonly spec: AircraftSpec;
   readonly course: Course;
+  /** Scheduled start on the common heat clock. Other race timestamps use the aircraft's clock. */
+  readonly startOffsetMs: number;
   /** Passages and cuts up to the aircraft's terminal time, in time order. */
   readonly events: readonly RaceEvent[];
   /**
@@ -81,6 +89,8 @@ export interface AircraftRace {
    * next crossing back to the near side, capped at the terminal time. Drives the continuous turn tone.
    */
   readonly turnIntervals: readonly TurnInterval[];
+  /** Accepted P1 crossings by judged lap, before any truncation for the turn tone. */
+  readonly p1Passages: ReadonlyMap<number, P1Passage>;
   /** Lap-end times. Index n-1 is the end of lap n. Only laps reached before termination appear. */
   readonly lapEndsMs: readonly number[];
   readonly cutTimesMs: readonly number[];
@@ -100,6 +110,15 @@ export interface TurnInterval {
 
 export type AircraftStatus = 'ready' | 'racing' | 'finished' | 'dq';
 
+export interface CompletedLap {
+  readonly lap: number;
+  readonly timeMs: number;
+  readonly cutCount: number;
+  readonly p1ReactionMs: number | null;
+  readonly p1Passage: P1Passage | null;
+  readonly elapsedMs: number;
+}
+
 export interface AircraftTiming {
   readonly status: AircraftStatus;
   /** One-based lap currently being flown, capped at the lap count. */
@@ -107,9 +126,10 @@ export interface AircraftTiming {
   readonly completedLaps: number;
   /** Running time of the current lap. Zero once the aircraft has stopped. */
   readonly currentLapMs: number;
-  readonly lapTimesMs: readonly number[];
-  readonly lastLapMs: number | null;
-  readonly bestLapMs: number | null;
+  readonly lapHistory: readonly CompletedLap[];
+  readonly bestCleanLapMs: number | null;
+  readonly averageP1ReactionMs: number | null;
+  readonly terminalCutLap: number | null;
   /** Race clock for this aircraft, stopped at its terminal time. */
   readonly elapsedMs: number;
   readonly cutCount: number;
@@ -190,6 +210,7 @@ export function buildAircraftRace(spec: AircraftSpec): AircraftRace {
   const events: RaceEvent[] = [];
   const cutTimesMs: number[] = [];
   const turnIntervals: { pylon: PylonId; startMs: number; endMs: number | null }[] = [];
+  const p1Passages = new Map<number, P1Passage>();
   let dqTimeMs: number | null = null;
 
   const { judgements, crossings } = judgeCourseWithCrossings(course);
@@ -203,11 +224,11 @@ export function buildAircraftRace(spec: AircraftSpec): AircraftRace {
           !crossing.inbound &&
           crossing.distanceM > judgement.distanceM,
       );
-      turnIntervals.push({
-        pylon: judgement.pylon,
-        startMs: timeMs,
-        endMs: exit === undefined ? null : toMs(exit.distanceM),
-      });
+      const exitMs = exit === undefined ? null : toMs(exit.distanceM);
+      turnIntervals.push({ pylon: judgement.pylon, startMs: timeMs, endMs: exitMs });
+      if (judgement.pylon === 1 && exitMs !== null) {
+        p1Passages.set(judgement.lap, { entryMs: timeMs, exitMs });
+      }
       continue;
     }
     const cutNumber: 1 | 2 = cutTimesMs.length === 0 ? 1 : 2;
@@ -232,12 +253,14 @@ export function buildAircraftRace(spec: AircraftSpec): AircraftRace {
   return {
     spec,
     course,
+    startOffsetMs: (spec.gridPosition - 1) * START_INTERVAL_MS,
     events,
     turnIntervals: turnIntervals.map((interval) => ({
       pylon: interval.pylon,
       startMs: interval.startMs,
       endMs: Math.min(interval.endMs ?? terminalMs, terminalMs),
     })),
+    p1Passages,
     lapEndsMs,
     cutTimesMs,
     dqTimeMs,
@@ -268,9 +291,10 @@ export function timingAt(race: AircraftRace, raceMs: number | null): AircraftTim
       currentLap: 1,
       completedLaps: 0,
       currentLapMs: 0,
-      lapTimesMs: [],
-      lastLapMs: null,
-      bestLapMs: null,
+      lapHistory: [],
+      bestCleanLapMs: null,
+      averageP1ReactionMs: null,
+      terminalCutLap: null,
       elapsedMs: 0,
       cutCount: 0,
       rawMs: null,
@@ -282,15 +306,39 @@ export function timingAt(race: AircraftRace, raceMs: number | null): AircraftTim
 
   const clock = Math.min(raceMs, race.terminalMs);
   const cutCount = race.cutTimesMs.filter((time) => time <= clock).length;
-  const lapTimesMs: number[] = [];
+  const cutsByLap = new Map<number, number>();
+  let terminalCutLap: number | null = null;
+  for (const event of race.events) {
+    if (event.timeMs > clock) break;
+    if (event.kind === 'cut') {
+      cutsByLap.set(event.lap, (cutsByLap.get(event.lap) ?? 0) + 1);
+      if (event.cutNumber === 2) terminalCutLap = event.lap;
+    }
+  }
+
+  const lapHistory: CompletedLap[] = [];
+  let bestCleanLapMs: number | null = null;
+  let p1ReactionTotalMs = 0;
+  let p1ReactionCount = 0;
   let previousEnd = 0;
   for (const end of race.lapEndsMs) {
     if (end > clock) break;
-    lapTimesMs.push(end - previousEnd);
+    const lap = lapHistory.length + 1;
+    const timeMs = end - previousEnd;
+    const lapCuts = cutsByLap.get(lap) ?? 0;
+    const passage = race.p1Passages.get(lap);
+    const p1Passage = passage && passage.exitMs <= clock ? passage : null;
+    const p1ReactionMs = p1Passage === null ? null : p1Passage.exitMs - p1Passage.entryMs;
+    lapHistory.push({ lap, timeMs, cutCount: lapCuts, p1ReactionMs, p1Passage, elapsedMs: end });
+    if (p1ReactionMs !== null) {
+      p1ReactionTotalMs += p1ReactionMs;
+      p1ReactionCount += 1;
+    }
+    if (lapCuts === 0) bestCleanLapMs = Math.min(bestCleanLapMs ?? timeMs, timeMs);
     previousEnd = end;
   }
 
-  const completedLaps = lapTimesMs.length;
+  const completedLaps = lapHistory.length;
   const finished = race.rawFinishMs !== null && clock >= race.rawFinishMs;
   const dq = race.dqTimeMs !== null && clock >= race.dqTimeMs;
   const status: AircraftStatus = finished ? 'finished' : dq ? 'dq' : 'racing';
@@ -305,9 +353,10 @@ export function timingAt(race: AircraftRace, raceMs: number | null): AircraftTim
     currentLap: Math.min(completedLaps + 1, laps),
     completedLaps,
     currentLapMs: status === 'racing' ? clock - previousEnd : 0,
-    lapTimesMs,
-    lastLapMs: lapTimesMs.at(-1) ?? null,
-    bestLapMs: lapTimesMs.length > 0 ? Math.min(...lapTimesMs) : null,
+    lapHistory,
+    bestCleanLapMs,
+    averageP1ReactionMs: p1ReactionCount > 0 ? p1ReactionTotalMs / p1ReactionCount : null,
+    terminalCutLap,
     elapsedMs: clock,
     cutCount,
     rawMs,
@@ -337,9 +386,14 @@ export function signalsAt(race: AircraftRace, raceMs: number | null): SignalStat
   };
 }
 
-/** Time at which the whole heat ends: the last terminal time among the aircraft. */
+/** The aircraft's own clock, which has not started before its scheduled release. */
+export function aircraftElapsedMs(heatMs: number | null, startOffsetMs: number): number | null {
+  return heatMs === null || heatMs < startOffsetMs ? null : heatMs - startOffsetMs;
+}
+
+/** Time at which the whole heat ends: the last terminal event on the common clock. */
 export function heatEndMs(races: readonly AircraftRace[]): number {
-  return Math.max(0, ...races.map((race) => race.terminalMs));
+  return Math.max(0, ...races.map((race) => race.startOffsetMs + race.terminalMs));
 }
 
 export function createSession(): SessionState {

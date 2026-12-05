@@ -188,22 +188,90 @@
   }
 }
 
-@media print {
-  body * {
-    visibility: hidden;
-  }
+.pilot-receipt {
+  width: 80mm;
+  max-width: 100%;
+  padding: 3mm 7mm;
+  color: #000;
+  background: #fff;
+  font:
+    9pt/1.35 Arial,
+    sans-serif;
+}
 
-  #print-sheet,
-  #print-sheet * {
-    visibility: visible;
-  }
+.receipt-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4mm 2mm;
+  margin-top: 2mm;
+  padding-top: 1.5mm;
+  border-top: 1px solid;
+}
 
+.receipt-details dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-laps {
+  width: 100%;
+  margin-top: 2mm;
+  border-top: 1px solid;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.receipt-laps thead {
+  border-bottom: 1px solid;
+}
+
+.receipt-laps :is(th, td) {
+  padding: 0.4mm 0;
+}
+
+.receipt-laps th:first-child {
+  text-align: left;
+}
+
+.receipt-laps tbody th {
+  font-weight: inherit;
+}
+
+.receipt-laps .receipt-lap-detail td {
+  padding: 0 0 0.7mm;
+  border-bottom: 1px solid #ccc;
+  font-size: 7.5pt;
+  text-align: left;
+}
+
+.receipt-lap-time {
+  display: inline-grid;
+  grid-template-columns: auto 4ch;
+  white-space: pre;
+}
+
+.receipt-lap-time span:last-child:not(:first-child) {
+  text-align: left;
+}
+
+@media screen {
   #print-sheet {
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: 100%;
+    position: fixed;
+    top: 0;
+    left: -10000px;
+  }
+}
+
+@media print {
+  html:has(#print-sheet),
+  body:has(> #print-sheet) {
+    min-height: 0;
     background: #fff;
-    color: #000;
+    color-scheme: light;
+  }
+
+  body:has(> #print-sheet) > :not(#print-sheet) {
+    display: none !important;
   }
 }
 

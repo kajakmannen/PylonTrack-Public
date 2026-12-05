@@ -1,4 +1,40 @@
-import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+import { formatLapTime, formatP1ReactionTime, formatSeconds } from '../src/simulator/format';
+
+const recordPrint = `
+  window.__printed = null;
+  window.print = () => {
+    const sheet = document.getElementById('print-sheet');
+    window.__printed = {
+      count: (window.__printed?.count ?? 0) + 1,
+      sheet: sheet !== null,
+      text: sheet?.innerText,
+      sizing: Array.from(document.head.querySelectorAll('style'))
+        .find((style) => style.textContent.startsWith('@page { size: 80mm'))?.textContent,
+      rows: Array.from(sheet?.querySelectorAll('[data-receipt-lap]') ?? [], (row) =>
+        Array.from(row.cells, (cell) => cell.textContent.trim())),
+    };
+    window.dispatchEvent(new Event('afterprint'));
+  };
+`;
+
+async function printSlip(page: Page, aircraft: string) {
+  await page.getByRole('button', { name: `Print time slip for ${aircraft}` }).click();
+  await expect.poll(() => page.evaluate('window.__printed?.count')).toBe(1);
+  const printed = await page.evaluate<{
+    count: number;
+    sheet: boolean;
+    text: string;
+    sizing: string;
+    rows: string[][];
+  }>('window.__printed');
+  expect(printed).toMatchObject({ count: 1, sheet: true });
+  expect(printed.sizing).toMatch(/@page \{ size: 80mm \d+mm; margin: 0; \}/);
+  expect(printed.text).toContain('START 0.00 s');
+  await expect(page.locator('#print-sheet')).toHaveCount(0);
+  return printed;
+}
 
 const routes = [
   { hash: '#/', title: 'Home' },
@@ -105,7 +141,14 @@ test('Engineering Journey deep links focus the journey and keep the current mark
 test('simulator starts the preparation countdown and shows the timing table', async ({ page }) => {
   await page.goto('./#/simulator');
   await expect(page.getByRole('status')).toHaveText(/Ready/);
-  await page.getByRole('button', { name: 'Start 60 s preparation' }).click();
+  const start = page.getByRole('button', { name: 'Start 60 s preparation' });
+  const round = page.getByRole('spinbutton', { name: 'Round', exact: true });
+  await expect(round).toHaveValue('1');
+  await expect(page.getByRole('spinbutton', { name: 'Heat', exact: true })).toHaveValue('1');
+  await round.fill('0');
+  await expect(start).toBeDisabled();
+  await round.fill('1');
+  await start.click();
   await expect(page.getByRole('status')).toHaveText(/Preparation countdown:/);
   await page.getByRole('button', { name: 'Starter: jump to 10 s' }).click();
   await expect(page.getByRole('status')).toHaveText(/Preparation countdown: 10 seconds/);
@@ -115,6 +158,7 @@ test('simulator starts the preparation countdown and shows the timing table', as
 
 test('double-cut race keeps the DOUBLE CUT lamp blinking until reset', async ({ page }) => {
   test.setTimeout(180_000);
+  await page.addInitScript(recordPrint);
   await page.goto('./#/simulator');
   await page.getByRole('button', { name: 'Double cut', exact: true }).click();
   await page.getByRole('button', { name: 'Start 60 s preparation' }).click();
@@ -129,38 +173,137 @@ test('double-cut race keeps the DOUBLE CUT lamp blinking until reset', async ({ 
   await expect(roundLamp).toHaveAttribute('data-state', 'blink');
   await expect(roundLamp).toHaveClass(/motion-safe:animate-lamp-flash/);
 
+  const history = page.getByRole('region', { name: 'Completed lap times' });
+  const laps = history
+    .getByRole('row')
+    .filter({ has: page.getByRole('rowheader', { name: 'Training aircraft', exact: true }) })
+    .getByRole('cell');
+  const reaction = history
+    .getByRole('row', { name: 'Training aircraft P1 Reaction Time' })
+    .getByRole('cell');
+  await expect(laps.nth(1)).toHaveText(/^0:\d\d\.\d{3} CUT$/);
+  await expect(laps.nth(1)).not.toHaveAttribute('data-best-lap', 'true');
+  await expect(laps.nth(5)).toHaveText('—');
+  await expect(reaction.nth(0)).toHaveText(/^0\.\d{2}$/);
+  await expect(reaction.nth(1)).toHaveText('—');
+
+  const print = await printSlip(page, 'Training aircraft');
+  expect(print.rows).toHaveLength(6);
+  expect(print.rows[1]).toEqual(['02', (await laps.nth(1).innerText()).slice(3), '—']);
+  expect(print.rows.at(-1)).toEqual(['06', 'CUT 2', '—']);
+  expect(print.text).toContain('DQ – DOUBLE CUT');
+  expect(print.text).toMatch(/Final adjusted time \(s\)\s+—/);
+
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(status).toHaveText(/Ready/);
   await expect(lamps.locator('.sr-only')).toHaveText(/TURN lamp off, CUT bar off/);
   await expect(roundLamp).toHaveAttribute('data-state', 'off');
+  await expect(laps.nth(1)).toHaveText('—');
+  await expect(reaction.nth(0)).toHaveText('—');
+  await expect(history.locator('[data-best-lap]')).toHaveCount(0);
 });
 
 test('finished heat offers print, time slip and CSV export', async ({ page }) => {
   test.setTimeout(180_000);
-  await page.addInitScript(`
-    window.__printCount = 0;
-    window.print = () => {
-      window.__printCount += 1;
-      window.__printSheetAtPrint = document.getElementById('print-sheet') !== null;
-    };
-  `);
+  await page.addInitScript(recordPrint);
   await page.goto('./#/simulator');
   await page.getByRole('button', { name: 'Three-aircraft full heat' }).click();
+  const round = page.getByRole('spinbutton', { name: 'Round', exact: true });
+  const heat = page.getByRole('spinbutton', { name: 'Heat', exact: true });
+  await round.fill('2');
+  await heat.fill('3');
   await page.getByRole('button', { name: 'Start 60 s preparation' }).click();
+  await heat.fill('4');
   await page.getByRole('button', { name: 'Starter: jump to 10 s' }).click();
   await expect(page.getByRole('status')).toHaveText(/Race complete/, { timeout: 150_000 });
+  await round.fill('5');
 
-  await page.getByRole('button', { name: 'Print time slip for Aircraft 1' }).click();
-  const printed = await page.evaluate<{ count: number; sheet: boolean }>(
-    '({ count: window.__printCount, sheet: window.__printSheetAtPrint })',
+  const history = page.getByRole('region', { name: 'Completed lap times' });
+  const aircraft1 = history.getByRole('row', { name: /^Aircraft 1 0:/ });
+  const lap3 = aircraft1.getByRole('cell').nth(2);
+  const best = aircraft1.locator('[data-best-lap="true"]').first();
+  await expect(lap3).toHaveText(/^0:\d\d\.\d{3} CUT$/);
+  await expect(lap3.getByText('CUT', { exact: true })).toHaveCSS('color', 'rgb(251, 191, 36)');
+  await expect(lap3).not.toHaveAttribute('data-best-lap', 'true');
+  await expect(best).toHaveCSS('color', 'rgb(52, 211, 153)');
+  await expect(history.getByRole('row', { name: /^Aircraft 2 0:/ })).not.toContainText('CUT');
+  await expect(
+    history
+      .getByRole('row', { name: /^Aircraft 3 0:/ })
+      .getByRole('cell')
+      .nth(6),
+  ).toContainText('CUT');
+  const bestTime = await best.innerText();
+  await expect(page.getByRole('region', { name: 'Aircraft 1 signal lights' })).toContainText(
+    bestTime,
   );
-  expect(printed).toEqual({ count: 1, sheet: true });
-  await expect(page.locator('#print-sheet')).toHaveCount(0);
+  await expect(
+    page
+      .getByRole('region', { name: 'Live timing table' })
+      .getByRole('row', { name: /Aircraft 1/ }),
+  ).toContainText(bestTime);
+  await expect(
+    page
+      .getByRole('region', { name: 'Heat results table' })
+      .getByRole('row', { name: /Aircraft 1/ }),
+  ).toContainText(bestTime);
+
+  const reaction = history
+    .getByRole('row', { name: 'Aircraft 1 P1 Reaction Time' })
+    .getByRole('cell')
+    .nth(2);
+  await expect(reaction).toHaveText(/^0\.\d{2}$/);
+  const printed = await printSlip(page, 'Aircraft 1');
+  expect(printed.text).toContain('Best clean lap');
+  expect(printed.text).toContain('SIMULATED RESULT');
+  expect(printed.text).toMatch(/Round 2\s+Heat 3\s+Lane 1/);
+  expect(printed.text).toContain('Aircraft 1 – RED');
+  expect(printed.rows).toHaveLength(10);
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export CSV' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('pylontrack-demo-heat-mixed.csv');
+  const [header, firstRow, ...otherRows] = (await readFile(await download.path(), 'utf8'))
+    .trimEnd()
+    .split('\r\n');
+  if (!header || !firstRow) throw new Error('CSV is missing its header or first result');
+  const columns = header.split(',');
+  expect(
+    [firstRow, ...otherRows].map((row) => {
+      const fields = row.split(',');
+      return ['round_number', 'heat_number', 'grid_position', 'start_offset_ms', 'lane_colour'].map(
+        (column) => fields[columns.indexOf(column)],
+      );
+    }),
+  ).toEqual([
+    ['2', '3', '1', '0', 'RED'],
+    ['2', '3', '2', '1000', 'YELLOW'],
+    ['2', '3', '3', '2000', 'BLUE'],
+  ]);
+  const cells = firstRow.split(',');
+  const exportedLapMs = cells[columns.indexOf('lap_3_ms')];
+  expect(exportedLapMs).toMatch(/^\d+$/);
+  expect(await lap3.innerText()).toBe(`${formatLapTime(Number(exportedLapMs))} CUT`);
+  expect(cells[columns.indexOf('lap_3_cut_count')]).toBe('1');
+  expect(cells[columns.indexOf('lap_2_cut_count')]).toBe('0');
+  const bestLapMs = Number(cells[columns.indexOf('best_lap_ms')]);
+  expect(formatLapTime(bestLapMs)).toBe(bestTime);
+  expect(printed.text).toContain(formatSeconds(bestLapMs));
+  const lapReactionS = cells[columns.indexOf('lap_3_p1_reaction_s')];
+  expect(lapReactionS).toMatch(/^\d+\.\d+$/);
+  const lapReaction = formatP1ReactionTime(Number(lapReactionS) * 1000);
+  expect(await reaction.innerText()).toBe(lapReaction);
+  expect(printed.rows[2]).toEqual([
+    '03',
+    `${formatSeconds(Number(exportedLapMs))} CUT`,
+    lapReaction,
+  ]);
+
+  await page.getByRole('button', { name: 'Print heat results' }).click();
+  await expect.poll(() => page.evaluate('window.__printed?.count')).toBe(2);
+  expect(await page.evaluate('window.__printed?.text')).toContain('Full heat results');
+  await expect(page.locator('#print-sheet')).toHaveCount(0);
 });
 
 test('navigation adapts to the viewport', async ({ page }, testInfo) => {

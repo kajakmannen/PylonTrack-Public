@@ -30,7 +30,7 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
             <time dateTime={update.publishedAt} className="text-xs tabular-nums text-graphite-300">
               {formatPublicationDate(update.publishedAt)}
             </time>
-          ) : (
+          ) : update.awaitingPublicationTime ? null : (
             <span className="text-xs font-semibold text-status-experimental">
               Unpublished preview
             </span>

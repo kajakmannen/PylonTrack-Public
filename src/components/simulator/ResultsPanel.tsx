@@ -2,9 +2,17 @@ import type { AircraftResult } from '../../simulator/results';
 import { SIMULATION_DISCLAIMER, statusLabel, winnerOf } from '../../simulator/results';
 import { formatLapTime, formatPenalty, formatRaceClock } from '../../simulator/format';
 import { Button } from '../ui/Button';
+import { PilotReceipt } from './PilotReceipt';
+import { LaneDot } from './LaneDot';
 
 export type PrintDocument =
-  | { kind: 'slip'; result: AircraftResult; laps: number }
+  | {
+      kind: 'slip';
+      result: AircraftResult;
+      modeLabel: string;
+      scenarioLabel: string;
+      printedAt: string;
+    }
   | { kind: 'heat'; results: AircraftResult[]; laps: number; scenarioLabel: string };
 
 interface ResultsPanelProps {
@@ -54,7 +62,7 @@ export function ResultsPanel({
                 Laps
               </th>
               <th scope="col" className="py-2 pr-3">
-                Best lap
+                Best clean lap
               </th>
               <th scope="col" className="py-2 pr-3">
                 Raw time
@@ -81,11 +89,12 @@ export function ResultsPanel({
               <tr key={result.id} className="border-b border-graphite-800">
                 <td className="py-2 pr-3">{result.rank ?? '—'}</td>
                 <th scope="row" className="py-2 pr-3 font-sans font-semibold">
+                  <LaneDot gridPosition={result.gridPosition} className="mr-1.5 size-2" />
                   {result.label}
                 </th>
                 <td className="py-2 pr-3">{result.gridPosition}</td>
                 <td className="py-2 pr-3">{`${String(result.completedLaps)}/${String(laps)}`}</td>
-                <td className="py-2 pr-3">{formatLapTime(result.bestLapMs)}</td>
+                <td className="py-2 pr-3">{formatLapTime(result.bestCleanLapMs)}</td>
                 <td className="py-2 pr-3">{formatRaceClock(result.rawRaceTimeMs)}</td>
                 <td className="py-2 pr-3">{result.cutCount}</td>
                 <td className="py-2 pr-3">{formatPenalty(result.penaltyMs)}</td>
@@ -99,7 +108,7 @@ export function ResultsPanel({
                     }}
                     ariaLabel={`Print time slip for ${result.label}`}
                   >
-                    Slip
+                    Print slip
                   </Button>
                 </td>
               </tr>
@@ -115,40 +124,12 @@ export function ResultsPanel({
           Export CSV
         </Button>
       </div>
+      <p className="text-xs text-graphite-300">
+        For individual slips, select 80 mm roll paper, 100% scale and turn off browser headers and
+        footers in the print dialog.
+      </p>
       <p className="text-xs text-graphite-300">{SIMULATION_DISCLAIMER}</p>
     </div>
-  );
-}
-
-function SlipBody({ result, laps }: { result: AircraftResult; laps: number }) {
-  return (
-    <section className="print-slip border border-black p-4">
-      <h2 className="text-lg font-bold">PylonTrack demonstration time slip</h2>
-      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
-        <dt>Aircraft</dt>
-        <dd>{result.label}</dd>
-        <dt>Grid position</dt>
-        <dd>{result.gridPosition}</dd>
-        <dt>Completed laps</dt>
-        <dd>{`${String(result.completedLaps)}/${String(laps)}`}</dd>
-        <dt>Best lap</dt>
-        <dd>{formatLapTime(result.bestLapMs)}</dd>
-        <dt>Raw race time</dt>
-        <dd>{formatRaceClock(result.rawRaceTimeMs)}</dd>
-        <dt>Cuts</dt>
-        <dd>{result.cutCount}</dd>
-        <dt>Demonstration penalty</dt>
-        <dd>
-          {result.penaltyMs !== null && result.penaltyMs > 0
-            ? formatPenalty(result.penaltyMs)
-            : 'None'}
-        </dd>
-        <dt>Final time</dt>
-        <dd>{finalCell(result)}</dd>
-        <dt>Status</dt>
-        <dd>{statusLabel(result)}</dd>
-      </dl>
-    </section>
   );
 }
 
@@ -156,13 +137,12 @@ function SlipBody({ result, laps }: { result: AircraftResult; laps: number }) {
 export function PrintSheet({ document }: { document: PrintDocument }) {
   if (document.kind === 'slip') {
     return (
-      <div id="print-sheet" className="print-sheet bg-white p-8 text-black">
-        <p className="mb-4 text-xs font-bold tracking-widest">
-          PYLONTRACK · CONCEPTUAL DEMONSTRATION
-        </p>
-        <SlipBody result={document.result} laps={document.laps} />
-        <p className="mt-6 text-xs">{SIMULATION_DISCLAIMER}</p>
-      </div>
+      <PilotReceipt
+        result={document.result}
+        modeLabel={document.modeLabel}
+        scenarioLabel={document.scenarioLabel}
+        printedAt={document.printedAt}
+      />
     );
   }
 
@@ -179,7 +159,7 @@ export function PrintSheet({ document }: { document: PrintDocument }) {
             <th className="py-1 pr-2">Rank</th>
             <th className="py-1 pr-2">Aircraft</th>
             <th className="py-1 pr-2">Laps</th>
-            <th className="py-1 pr-2">Best lap</th>
+            <th className="py-1 pr-2">Best clean lap</th>
             <th className="py-1 pr-2">Raw</th>
             <th className="py-1 pr-2">Penalty</th>
             <th className="py-1 pr-2">Final</th>
@@ -192,7 +172,7 @@ export function PrintSheet({ document }: { document: PrintDocument }) {
               <td className="py-1 pr-2">{result.rank ?? '—'}</td>
               <td className="py-1 pr-2">{result.label}</td>
               <td className="py-1 pr-2">{`${String(result.completedLaps)}/${String(document.laps)}`}</td>
-              <td className="py-1 pr-2">{formatLapTime(result.bestLapMs)}</td>
+              <td className="py-1 pr-2">{formatLapTime(result.bestCleanLapMs)}</td>
               <td className="py-1 pr-2">{formatRaceClock(result.rawRaceTimeMs)}</td>
               <td className="py-1 pr-2">{formatPenalty(result.penaltyMs)}</td>
               <td className="py-1 pr-2">{finalCell(result)}</td>

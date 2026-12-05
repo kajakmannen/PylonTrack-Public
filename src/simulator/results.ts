@@ -4,25 +4,44 @@
  * Raw simulated timing is kept separate from the demonstration penalty. The penalty and
  * disqualification rules here are illustrative only and are not official FAI rules.
  */
-import { timingAt, type AircraftStatus } from './race';
+import {
+  aircraftElapsedMs,
+  timingAt,
+  type AircraftStatus,
+  type CompletedLap,
+  type CutEvent,
+} from './race';
+import { laneColour } from './lanes';
 import type { ScenarioAircraft } from './scenarios';
 
 export const SIMULATION_DISCLAIMER =
   'Conceptual public demonstration. Not official timing, not FAI-compliant and not a race result. The penalty and disqualification rules are illustrative demonstration logic only.';
 
+export interface HeatIdentification {
+  readonly round: number;
+  readonly heat: number;
+}
+
 export interface AircraftResult {
   readonly id: string;
   readonly label: string;
+  readonly heatIdentification: HeatIdentification;
   readonly gridPosition: number;
+  readonly startOffsetMs: number;
+  readonly elapsedMs: number;
   readonly speedKmh: number;
   readonly roundingRadiusM: number;
   readonly status: AircraftStatus;
   readonly completedLaps: number;
   readonly totalLaps: number;
-  readonly lapTimesMs: readonly number[];
-  readonly bestLapMs: number | null;
+  readonly lapHistory: readonly CompletedLap[];
+  readonly bestCleanLapMs: number | null;
+  readonly averageLapMs: number | null;
+  readonly averageP1ReactionMs: number | null;
+  readonly terminalCutLap: number | null;
   readonly rawRaceTimeMs: number | null;
   readonly cutCount: number;
+  readonly cutEvents: readonly CutEvent[];
   readonly penaltyMs: number | null;
   readonly finalTimeMs: number | null;
   /** One-based rank among finishers, or null when not ranked. */
@@ -48,22 +67,33 @@ export function statusLabel(result: Pick<AircraftResult, 'status' | 'cutCount'>)
 export function buildResults(
   aircraft: readonly ScenarioAircraft[],
   atRaceMs: number,
+  heatIdentification: HeatIdentification,
 ): AircraftResult[] {
   const rows = aircraft.map(({ spec, race }): AircraftResult => {
-    const timing = timingAt(race, atRaceMs);
+    const timing = timingAt(race, aircraftElapsedMs(atRaceMs, race.startOffsetMs));
     return {
       id: spec.id,
       label: spec.label,
+      heatIdentification,
       gridPosition: spec.gridPosition,
+      startOffsetMs: race.startOffsetMs,
+      elapsedMs: timing.elapsedMs,
       speedKmh: spec.speedKmh,
       roundingRadiusM: spec.roundingRadiusM,
       status: timing.status,
       completedLaps: timing.completedLaps,
       totalLaps: race.course.raceLaps,
-      lapTimesMs: timing.lapTimesMs,
-      bestLapMs: timing.bestLapMs,
+      lapHistory: timing.lapHistory,
+      bestCleanLapMs: timing.bestCleanLapMs,
+      averageLapMs: timing.averageLapMs,
+      averageP1ReactionMs: timing.averageP1ReactionMs,
+      terminalCutLap: timing.terminalCutLap,
       rawRaceTimeMs: timing.rawMs,
       cutCount: timing.cutCount,
+      cutEvents: race.events.filter(
+        (event): event is CutEvent =>
+          event.kind === 'cut' && timing.status !== 'ready' && event.timeMs <= timing.elapsedMs,
+      ),
       penaltyMs: timing.penaltyMs,
       finalTimeMs: timing.finalMs,
       rank: null,
@@ -95,9 +125,11 @@ function csvCell(value: string | number | null): string {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/** CSV export of the results. Lap, raw, penalty and final times are in milliseconds. */
+/** CSV export. `best_lap_ms` is the best clean lap. P1 measurements use seconds. */
 export function buildResultsCsv(results: readonly AircraftResult[], laps: number): string {
   const lapHeaders = Array.from({ length: laps }, (_, i) => `lap_${String(i + 1)}_ms`);
+  const cutHeaders = Array.from({ length: laps }, (_, i) => `lap_${String(i + 1)}_cut_count`);
+  const p1Headers = Array.from({ length: laps }, (_, i) => `lap_${String(i + 1)}_p1_reaction_s`);
   const header = [
     'rank',
     'grid_position',
@@ -114,9 +146,22 @@ export function buildResultsCsv(results: readonly AircraftResult[], laps: number
     'penalty_ms',
     'final_time_ms',
     'data_source',
+    ...cutHeaders,
+    ...p1Headers,
+    'avg_p1_reaction_s',
+    'terminal_cut_lap',
+    'round_number',
+    'heat_number',
+    'start_offset_ms',
+    'lane_colour',
   ];
   const rows = results.map((result) => {
-    const lapCells = Array.from({ length: laps }, (_, i) => result.lapTimesMs[i] ?? null);
+    const lapCells = Array.from({ length: laps }, (_, i) => result.lapHistory[i]?.timeMs ?? null);
+    const cutCells = Array.from({ length: laps }, (_, i) => result.lapHistory[i]?.cutCount ?? null);
+    const p1Cells = Array.from({ length: laps }, (_, i) => {
+      const ms = result.lapHistory[i]?.p1ReactionMs ?? null;
+      return ms === null ? null : ms / 1000;
+    });
     return [
       result.rank,
       result.gridPosition,
@@ -127,12 +172,20 @@ export function buildResultsCsv(results: readonly AircraftResult[], laps: number
       statusLabel(result),
       result.completedLaps,
       ...lapCells,
-      result.bestLapMs,
+      result.bestCleanLapMs,
       result.rawRaceTimeMs,
       result.cutCount,
       result.penaltyMs === null ? null : result.penaltyMs.toFixed(3),
       result.finalTimeMs === null ? null : result.finalTimeMs.toFixed(3),
       'conceptual_demonstration_not_official',
+      ...cutCells,
+      ...p1Cells,
+      result.averageP1ReactionMs === null ? null : result.averageP1ReactionMs / 1000,
+      result.terminalCutLap,
+      result.heatIdentification.round,
+      result.heatIdentification.heat,
+      result.startOffsetMs,
+      laneColour(result.gridPosition)?.label ?? null,
     ].map(csvCell);
   });
   return [header, ...rows].map((row) => row.join(',')).join('\r\n') + '\r\n';

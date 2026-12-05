@@ -17,10 +17,40 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
+  awaitingPublicationTime?: true;
   link?: { path: AppPath; label: string; section?: string };
 }
 
 export const websiteUpdates: readonly WebsiteUpdate[] = [
+  {
+    id: 'simulator-lap-timing',
+    version: '1.2.4',
+    headline: 'Improved Race Timing and Result Slips',
+    description:
+      'The PylonTrack race simulator has received a comprehensive timing and competition functionality update, bringing the simulation closer to real RC pylon racing operations.',
+    details: {
+      introduction:
+        'Individual lap times now clearly identify cuts and the affected pylons, while best clean laps are highlighted separately. Pylon 1 entry, exit and reaction-time measurements provide additional insight into aircraft performance around the judging plane.',
+      highlightsTitle: 'Development highlights',
+      highlights: [
+        'Detailed lap timing and pylon-specific cut identification.',
+        'Pylon 1 reaction-time measurements.',
+        'Compact thermal flight logs.',
+        'Round, Heat and Lane identification.',
+        'Individual staggered aircraft starts.',
+        'Independent aircraft race timing.',
+        'Red, Yellow and Blue lane colours.',
+        'Extended CSV results export.',
+      ],
+      closing: [
+        'Individual race results can now be printed as compact 80 mm thermal flight logs featuring the official PylonTrack logo, complete lap histories, reaction times, cut information and final race results.',
+        'Full heat mode now uses individual aircraft starts separated by one second, with dedicated audible start signals and independent race timing. Aircraft identification follows the standard Red, Yellow and Blue lane colours.',
+      ],
+    },
+    publishedAt: null,
+    awaitingPublicationTime: true,
+    link: { path: '/simulator', label: 'Open the race simulator' },
+  },
   {
     id: 'visitor-statistics',
     version: '1.2.3',

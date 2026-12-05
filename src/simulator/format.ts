@@ -10,6 +10,15 @@ export function formatLapTime(ms: number | null): string {
   return `${String(minutes)}:${String(seconds).padStart(2, '0')}.${String(millis).padStart(3, '0')}`;
 }
 
+export function formatSeconds(ms: number | null): string {
+  return ms === null ? '—' : (ms / 1000).toFixed(3);
+}
+
+/** Formats P1 reaction time in seconds, rounding to the nearest 10 milliseconds. */
+export function formatP1ReactionTime(ms: number | null): string {
+  return ms === null ? '—' : (Math.round(ms / 10) / 100).toFixed(2);
+}
+
 /** Formats a demonstration penalty as a signed lap time, or an em dash when there is none. */
 export function formatPenalty(ms: number | null): string {
   return ms !== null && ms > 0 ? `+${formatLapTime(ms)}` : '—';

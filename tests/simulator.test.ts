@@ -10,15 +10,22 @@ import {
 } from '../src/simulator/geometry';
 import { JUDGING_TOLERANCE_M, detectCrossings, judgeCourse } from '../src/simulator/detection';
 import { courseForAircraft } from '../src/simulator/race';
-import { formatCountdown, formatPenalty, formatRaceClock } from '../src/simulator/format';
+import {
+  formatCountdown,
+  formatP1ReactionTime,
+  formatPenalty,
+  formatRaceClock,
+} from '../src/simulator/format';
 import {
   CUT_LEAD_MS,
   DEMO_LAP_COUNT,
   advanceSession,
+  aircraftElapsedMs,
   buildAircraftRace,
   createSession,
   heatEndMs,
   nextCutPlan,
+  poseAt,
   signalsAt,
   starterJump,
   startPreparation,
@@ -63,6 +70,7 @@ const SPEC: AircraftSpec = {
 };
 
 const PYLON_CYCLE: readonly PylonId[] = [1, 2, 3];
+const HEAT_IDENTIFICATION = { round: 1, heat: 3 };
 
 function msPerMetre(race: AircraftRace): number {
   return 1000 / (race.spec.speedKmh / 3.6);
@@ -513,7 +521,9 @@ describe('race timing, penalty and results', () => {
     const rawSeconds = race.course.raceFinishS / (SPEC.speedKmh / 3.6);
     expect(timing.rawMs).not.toBeNull();
     expect(timing.rawMs ?? 0).toBeCloseTo(rawSeconds * 1000, -1);
-    expect(timing.lapTimesMs.reduce((sum, t) => sum + t, 0)).toBeLessThanOrEqual(timing.rawMs ?? 0);
+    expect(timing.lapHistory.reduce((sum, lap) => sum + lap.timeMs, 0)).toBeLessThanOrEqual(
+      timing.rawMs ?? 0,
+    );
   });
 
   it('applies a one-lap demonstration penalty to a single-cut race and keeps raw time separate', () => {
@@ -523,8 +533,77 @@ describe('race timing, penalty and results', () => {
     const timing = timingAt(aircraft.race, aircraft.race.terminalMs);
     expect(timing.status).toBe('finished');
     expect(timing.cutCount).toBe(1);
+    const allLapTimes = timing.lapHistory.map((lap) => lap.timeMs);
+    const cleanLapTimes = timing.lapHistory
+      .filter((lap) => lap.cutCount === 0)
+      .map((lap) => lap.timeMs);
+    expect(timing.lapHistory[2]).toMatchObject({
+      lap: 3,
+      timeMs: Math.min(...allLapTimes),
+      cutCount: 1,
+    });
+    expect(timing.lapHistory[2]?.p1ReactionMs).toBeTypeOf('number');
+    expect(cleanLapTimes).toHaveLength(DEMO_LAP_COUNT - 1);
+    expect(timing.bestCleanLapMs).toBe(Math.min(...cleanLapTimes));
+    expect(timing.bestCleanLapMs).toBeGreaterThan(Math.min(...allLapTimes));
+    expect(timing.averageLapMs).toBe(
+      allLapTimes.reduce((sum, time) => sum + time, 0) / DEMO_LAP_COUNT,
+    );
     expect(timing.penaltyMs).toBeCloseTo((timing.rawMs ?? 0) / DEMO_LAP_COUNT, 6);
     expect(timing.finalMs).toBeCloseTo((timing.rawMs ?? 0) + (timing.penaltyMs ?? 0), 6);
+  });
+
+  it('uses the judged lap on both sides of the lap timing boundary', () => {
+    const race = buildAircraftRace({
+      ...SPEC,
+      cuts: [
+        { lap: 1, pylon: 3 },
+        { lap: 2, pylon: 1 },
+      ],
+    });
+    const firstLapEnd = race.lapEndsMs[0] ?? 0;
+    expect(race.cutTimesMs[0]).toBeLessThan(firstLapEnd);
+    expect(race.dqTimeMs).toBeGreaterThan(firstLapEnd);
+    expect(timingAt(race, firstLapEnd - 1).lapHistory).toEqual([]);
+    const completed = timingAt(race, firstLapEnd);
+    expect(completed.lapHistory).toMatchObject([{ lap: 1, timeMs: firstLapEnd, cutCount: 1 }]);
+    expect(completed.lapHistory[0]?.p1ReactionMs).toBeTypeOf('number');
+    expect(completed.bestCleanLapMs).toBeNull();
+    expect(timingAt(race, race.terminalMs - 1).status).toBe('racing');
+    expect(timingAt(race, race.terminalMs)).toMatchObject({
+      status: 'dq',
+      cutCount: 2,
+      lapHistory: completed.lapHistory,
+      bestCleanLapMs: null,
+      terminalCutLap: 2,
+    });
+  });
+
+  it('keeps cuts separate by aircraft and treats a deep P2 recovery as clean', () => {
+    const heat = createScenario('heat', 'mixed');
+    const results = buildResults(
+      heat.aircraft,
+      heatEndMs(heat.aircraft.map(({ race }) => race)),
+      HEAT_IDENTIFICATION,
+    );
+    expect(
+      results.map(({ lapHistory }) =>
+        lapHistory.filter((lap) => lap.cutCount > 0).map((lap) => lap.lap),
+      ),
+    ).toEqual([[3], [], [7]]);
+
+    const recovery = createScenario('training', 'deep-recovery');
+    const [result] = buildResults(
+      recovery.aircraft,
+      heatEndMs(recovery.aircraft.map(({ race }) => race)),
+      HEAT_IDENTIFICATION,
+    );
+    expect(result?.lapHistory.map((lap) => lap.cutCount)).toEqual(
+      Array<number>(DEMO_LAP_COUNT).fill(0),
+    );
+    expect(result?.bestCleanLapMs).toBe(
+      Math.min(...(result?.lapHistory.map((lap) => lap.timeMs) ?? [])),
+    );
   });
 
   it('lets the penalty change the heat winner in the penalty-winner scenario', () => {
@@ -532,6 +611,7 @@ describe('race timing, penalty and results', () => {
     const results = buildResults(
       scenario.aircraft,
       heatEndMs(scenario.aircraft.map((a) => a.race)),
+      HEAT_IDENTIFICATION,
     );
     const fastestRaw = [...results].sort(
       (a, b) => (a.rawRaceTimeMs ?? Infinity) - (b.rawRaceTimeMs ?? Infinity),
@@ -545,6 +625,7 @@ describe('race timing, penalty and results', () => {
     const results = buildResults(
       scenario.aircraft,
       heatEndMs(scenario.aircraft.map((a) => a.race)),
+      HEAT_IDENTIFICATION,
     );
     expect(results.every((result) => result.rank === null)).toBe(true);
     expect(winnerOf(results)).toBeNull();
@@ -558,6 +639,7 @@ describe('race timing, penalty and results', () => {
     const results = buildResults(
       scenario.aircraft,
       heatEndMs(scenario.aircraft.map((a) => a.race)),
+      HEAT_IDENTIFICATION,
     );
     const lines = buildResultsCsv(results, scenario.laps).trimEnd().split('\r\n');
     expect(lines).toHaveLength(results.length + 1);
@@ -566,6 +648,81 @@ describe('race timing, penalty and results', () => {
     for (const line of lines.slice(1)) {
       expect(line.split(',')).toHaveLength(columns);
     }
+  });
+});
+
+describe('P1 Reaction Time', () => {
+  it('uses the accepted P1 entry and corresponding exit for each aircraft and judged lap', () => {
+    const heat = createScenario('heat', 'single-cut');
+    const results = buildResults(
+      heat.aircraft,
+      heatEndMs(heat.aircraft.map(({ race }) => race)),
+      HEAT_IDENTIFICATION,
+    );
+    for (const [index, { race }] of heat.aircraft.entries()) {
+      const { course } = race;
+      const crossings = detectCrossings(course, course.raceFinishS);
+      const toMs = (distance: number) => Math.round(distance * msPerMetre(race));
+      const expected = judgeCourse(course)
+        .filter((judgement) => judgement.pylon === 1)
+        .map(({ outcome, distanceM, lap }) => {
+          if (outcome === 'cut') return null;
+          const exit = crossings.find(
+            (crossing) =>
+              crossing.pylon === 1 && !crossing.inbound && crossing.distanceM > distanceM,
+          );
+          if (!exit) throw new Error('missing P1 exit');
+          const entryMs = toMs(distanceM);
+          const exitMs = toMs(exit.distanceM);
+          expect(race.p1Passages.get(lap)).toEqual({ entryMs, exitMs });
+          return exitMs - entryMs;
+        });
+      expect(results[index]?.lapHistory.map(({ p1ReactionMs }) => p1ReactionMs)).toEqual(expected);
+      const valid = expected.filter((ms) => ms !== null);
+      expect(results[index]?.averageP1ReactionMs).toBe(
+        valid.reduce((sum, ms) => sum + ms, 0) / valid.length,
+      );
+    }
+    expect(results[1]?.lapHistory[2]).toMatchObject({ cutCount: 1, p1ReactionMs: null });
+    expect(results[0]?.lapHistory[0]?.p1ReactionMs).not.toBe(
+      results[2]?.lapHistory[0]?.p1ReactionMs,
+    );
+  });
+
+  it('waits for the exit across a lap boundary and leaves a missing pair unavailable', () => {
+    const race = buildAircraftRace(SPEC);
+    const firstLapEnd = race.lapEndsMs[0] ?? 0;
+    const p1Passages = new Map(race.p1Passages);
+    const first = p1Passages.get(1);
+    if (!first) throw new Error('missing first P1 passage');
+    p1Passages.set(1, { ...first, exitMs: firstLapEnd + 1 });
+    p1Passages.delete(2);
+    const delayed = { ...race, p1Passages };
+
+    expect(timingAt(delayed, firstLapEnd - 1).lapHistory).toEqual([]);
+    expect(timingAt(delayed, firstLapEnd)).toMatchObject({
+      lapHistory: [{ lap: 1, p1ReactionMs: null }],
+      averageP1ReactionMs: null,
+    });
+    expect(timingAt(delayed, race.lapEndsMs[1] ?? 0)).toMatchObject({
+      lapHistory: [
+        { lap: 1, p1ReactionMs: firstLapEnd + 1 - first.entryMs },
+        { lap: 2, p1ReactionMs: null },
+      ],
+      averageP1ReactionMs: firstLapEnd + 1 - first.entryMs,
+    });
+    expect(timingAt(delayed, null)).toMatchObject({ lapHistory: [], averageP1ReactionMs: null });
+  });
+
+  it('formats seconds to exactly two decimals and rounds half cents up', () => {
+    expect([186, 172, 205, 200, 615, null].map(formatP1ReactionTime)).toEqual([
+      '0.19',
+      '0.17',
+      '0.21',
+      '0.20',
+      '0.62',
+      '—',
+    ]);
   });
 });
 
@@ -589,6 +746,26 @@ describe('session clock and manual cuts', () => {
       (event) => event.kind === 'passage' && event.lap === plan?.lap && event.pylon === plan.pylon,
     );
     expect(passage?.timeMs ?? 0).toBeGreaterThan(CUT_LEAD_MS);
+  });
+
+  it('records a manually planned cut only when the affected lap completes', () => {
+    const cleanRace = buildAircraftRace(SPEC);
+    const now = (cleanRace.lapEndsMs[0] ?? 0) - 1;
+    const plan = nextCutPlan(cleanRace, now, CUT_LEAD_MS);
+    if (!plan) throw new Error('missing manual cut plan');
+    const race = buildAircraftRace({ ...SPEC, cuts: [plan] });
+    const cut = race.events.find((event) => event.kind === 'cut');
+    if (!cut) throw new Error('missing registered cut');
+    expect(cut).toMatchObject(plan);
+    expect(timingAt(race, now)).toEqual(timingAt(cleanRace, now));
+    expect(timingAt(race, cut.timeMs - 1).cutCount).toBe(0);
+    expect(timingAt(race, cut.timeMs).cutCount).toBe(1);
+    expect(timingAt(race, cut.timeMs).lapHistory).toHaveLength(cut.lap - 1);
+    const completed = timingAt(race, race.lapEndsMs[cut.lap - 1] ?? 0);
+    expect(completed.lapHistory.map((lap) => lap.cutCount)).toEqual([
+      ...Array<number>(cut.lap - 1).fill(0),
+      1,
+    ]);
   });
 
   it('formats lap, clock, countdown and penalty values', () => {
@@ -616,7 +793,7 @@ describe('playback-speed independence', () => {
     }
     expect(session.phase).toBe('finished');
     expect(session.raceMs).toBe(finishMs);
-    return { results: buildResults(scenario.aircraft, finishMs), finishMs };
+    return { results: buildResults(scenario.aircraft, finishMs, HEAT_IDENTIFICATION), finishMs };
   }
 
   it.each([
@@ -629,10 +806,68 @@ describe('playback-speed independence', () => {
     const reference = buildResults(
       scenario.aircraft,
       heatEndMs(scenario.aircraft.map((e) => e.race)),
+      HEAT_IDENTIFICATION,
     );
     for (const stepMs of FRAME_STEPS_MS) {
       expect(officialResultsAt(scenario, stepMs).results).toEqual(reference);
     }
+  });
+});
+
+describe('staggered heat starts', () => {
+  it('holds each aircraft at its start and uses local lap and crossing times', () => {
+    const { aircraft } = createScenario('heat', 'clean');
+    expect(aircraft.map(({ race }) => race.startOffsetMs)).toEqual([0, 1000, 2000]);
+    expect(aircraft.map(({ race }) => aircraftElapsedMs(2000, race.startOffsetMs))).toEqual([
+      2000, 1000, 0,
+    ]);
+    for (const entry of aircraft) {
+      const { race } = entry;
+      const { startOffsetMs } = race;
+      const waiting = aircraftElapsedMs(startOffsetMs - 1, startOffsetMs);
+      expect(waiting).toBeNull();
+      expect(poseAt(race, waiting)).toEqual(poseAt(race, 0));
+      expect(timingAt(race, waiting)).toMatchObject({
+        status: 'ready',
+        elapsedMs: 0,
+        lapHistory: [],
+      });
+      expect(signalsAt(race, waiting)).toEqual({ round: 'off', bar: false, dq: false });
+      const local = aircraftElapsedMs(startOffsetMs, startOffsetMs);
+      expect(timingAt(race, local)).toMatchObject({ status: 'racing', elapsedMs: 0 });
+      expect(poseAt(race, aircraftElapsedMs(startOffsetMs + 1, startOffsetMs))).not.toEqual(
+        poseAt(race, 0),
+      );
+
+      const [first, second] = race.lapEndsMs;
+      if (first === undefined || second === undefined) throw new Error('missing lap boundaries');
+      const [atFirst] = buildResults([entry], startOffsetMs + first, HEAT_IDENTIFICATION);
+      const [atSecond] = buildResults([entry], startOffsetMs + second, HEAT_IDENTIFICATION);
+      expect(atFirst?.lapHistory).toMatchObject([
+        { timeMs: first, elapsedMs: first, p1Passage: race.p1Passages.get(1) },
+      ]);
+      expect(atSecond?.lapHistory[1]).toMatchObject({
+        timeMs: second - first,
+        elapsedMs: second,
+        p1Passage: race.p1Passages.get(2),
+      });
+    }
+  });
+
+  it('ranks a faster later starter by individual time even when it finishes later on the heat clock', () => {
+    const first = buildAircraftRace(SPEC);
+    const third = buildAircraftRace({ ...SPEC, id: 'later', gridPosition: 3, speedKmh: 375 });
+    const finish = heatEndMs([first, third]);
+    expect(finish).toBe(third.terminalMs + 2000);
+    expect(first.terminalMs).toBeLessThan(finish);
+    const entries = [first, third].map((race) => ({ spec: race.spec, race, course: race.course }));
+    expect(buildResults(entries, finish - 1, HEAT_IDENTIFICATION)[1]?.status).toBe('racing');
+    const results = buildResults(entries, finish, HEAT_IDENTIFICATION);
+    expect(results.map(({ rawRaceTimeMs }) => rawRaceTimeMs)).toEqual([
+      first.terminalMs,
+      third.terminalMs,
+    ]);
+    expect(winnerOf(results)?.id).toBe('later');
   });
 });
 
@@ -697,6 +932,44 @@ describe('audio feedback events', () => {
     expect(countdown).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
     expect(events.filter((e) => e.cue === 'start')).toHaveLength(1);
     expect(events.filter((e) => e.cue === 'finish')).toHaveLength(1);
+  });
+
+  it('emits exactly three starts on the common schedule regardless of selected pylon audio', () => {
+    const { aircraft } = createScenario('heat', 'clean');
+    const options = {
+      countdownSounds: true,
+      startOffsetsMs: aircraft.map(({ race }) => race.startOffsetMs),
+    };
+    let cursor = initialAudioCursor();
+    const run = (raceMs: number, feed: AudioFeed | null) => {
+      const advance = advanceAudio(
+        cursor,
+        { phase: 'racing', remainingMs: 0, raceMs },
+        feed,
+        options,
+      );
+      cursor = advance.cursor;
+      return advance.events.filter((event) => event.cue === 'start');
+    };
+    const third = aircraft[2]?.race;
+    if (!third) throw new Error('missing third aircraft');
+    const feed = { id: third.spec.id, race: third };
+    expect(run(0, null)).toEqual([{ cue: 'start', heatMs: 0 }]);
+    expect(run(0, feed)).toEqual([]);
+    expect(run(999, feed)).toEqual([]);
+    expect(run(1000, feed)).toEqual([{ cue: 'start', heatMs: 1000 }]);
+    expect(run(1999, null)).toEqual([]);
+    expect(run(2000, null)).toEqual([{ cue: 'start', heatMs: 2000 }]);
+    expect(run(2000, feed)).toEqual([]);
+    expect(run(3000, feed)).toEqual([]);
+
+    cursor = initialAudioCursor();
+    expect(run(0, null)).toEqual([{ cue: 'start', heatMs: 0 }]);
+    const reset = advanceAudio(cursor, createSession(), null, options);
+    expect(reset.events).toEqual([]);
+    cursor = reset.cursor;
+    expect(run(0, null)).toEqual([{ cue: 'start', heatMs: 0 }]);
+    expect(run(999, null)).toEqual([]);
   });
 
   it('suppresses countdown sounds when disabled and never replays events on repeated updates', () => {
