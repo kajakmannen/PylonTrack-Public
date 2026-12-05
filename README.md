@@ -80,6 +80,12 @@ Internal test-only maintenance does not require a public website version increme
 
 For each new public website update, add a headline, short description, website version and optional internal link in [`src/content/websiteUpdates.ts`](./src/content/websiteUpdates.ts). For a correction to an existing entry, edit it in place and preserve its original `publishedAt`. Leave `publishedAt` as `null` while drafting a new entry. Production builds omit preview entries. During the owner-approved release, record the successful deployment's actual timestamp in ISO 8601 with `Z` or an explicit offset, and publish the completed entry. For historical updates with an unknown publication time, enter the ISO date. The Home page displays publication times in Europe/Stockholm.
 
+## Maintaining the Engineering Journey
+
+[`src/content/journey.ts`](./src/content/journey.ts) defines the stages and the authoritative `currentStageId`. When verified engineering progress changes the primary focus, update the affected stage statuses and set `currentStageId` to the stable ID of the new current stage. The aircraft, label and speedline follow that ID. A website release alone is insufficient reason to advance the marker.
+
+For each public release, review the Latest Updates announcement and website version alongside the stage statuses, supporting achievements and current aircraft position. Update the development statistics and snapshot date when a new verified audit is available.
+
 ## Configuration
 
 Site content lives in `src/content/`:

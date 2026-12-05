@@ -43,31 +43,33 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
               <p>{details.introduction}</p>
               {details.showLogo && <OrbitalMark className="w-24 shrink-0" alt="PT Orbital" />}
             </div>
-            <div>
-              <h4 className="font-semibold text-graphite-100">{details.highlightsTitle}</h4>
-              {details.highlights && (
-                <ul className="grid list-disc gap-x-8 gap-y-1 pl-5 sm:grid-cols-2">
-                  {details.highlights.map((highlight) => (
-                    <li key={highlight}>{highlight}</li>
-                  ))}
-                </ul>
-              )}
-              {details.figures && (
-                <dl className="mt-1 grid max-w-sm grid-cols-2 gap-2">
-                  {details.figures.map(({ value, label }) => (
-                    <div
-                      key={label}
-                      className="flex flex-col gap-0.5 rounded-sm border border-graphite-700 bg-navy-950/75 px-3 py-1.5"
-                    >
-                      <dt className="order-2 text-xs leading-tight">{label}</dt>
-                      <dd className="font-display order-1 text-lg leading-tight font-bold text-signal-cyan tabular-nums">
-                        {value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
+            {details.highlightsTitle && (
+              <div>
+                <h4 className="font-semibold text-graphite-100">{details.highlightsTitle}</h4>
+                {details.highlights && (
+                  <ul className="grid list-disc gap-x-8 gap-y-1 pl-5 sm:grid-cols-2">
+                    {details.highlights.map((highlight) => (
+                      <li key={highlight}>{highlight}</li>
+                    ))}
+                  </ul>
+                )}
+                {details.figures && (
+                  <dl className="mt-1 grid max-w-sm grid-cols-2 gap-2">
+                    {details.figures.map(({ value, label }) => (
+                      <div
+                        key={label}
+                        className="flex flex-col gap-0.5 rounded-sm border border-graphite-700 bg-navy-950/75 px-3 py-1.5"
+                      >
+                        <dt className="order-2 text-xs leading-tight">{label}</dt>
+                        <dd className="font-display order-1 text-lg leading-tight font-bold text-signal-cyan tabular-nums">
+                          {value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+            )}
             {details.closing.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -78,7 +80,7 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
         )}
         {update.link && (
           <a
-            href={hrefFor(update.link.path)}
+            href={hrefFor(update.link.path, update.link.section)}
             className="inline-flex items-center gap-1 text-sm font-medium text-signal-cyan underline-offset-4 hover:underline"
           >
             {update.link.label}

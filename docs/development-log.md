@@ -147,3 +147,10 @@
 
 - Owner acceptance was 5/5 PASS.
 - First published the announcement on 4 December 2026 at 22:28 CET. The timestamp comes from the successful GitHub Pages deployment.
+
+## v1.2.2 — Engineering Journey update
+
+- Regrouped the roadmap into eleven engineering stages and added supporting achievements and the dated development snapshot.
+- Added a vertical racing line and current-stage aircraft, configured by `currentStageId` in `src/content/journey.ts`.
+- Final owner acceptance was 5/5 PASS.
+- Prepared the revised announcement with the publication date only. The first successful Pages deployment will supply the exact timestamp.

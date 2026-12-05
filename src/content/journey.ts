@@ -1,205 +1,191 @@
-export interface JourneyStageGroup {
-  readonly heading: string;
-  readonly items: readonly string[];
-}
+import type { AppPath } from '../types/content';
 
 export interface JourneyStage {
   readonly id: string;
   readonly number: number;
   readonly title: string;
+  readonly status: 'Established' | 'Completed' | 'In progress' | 'Awaiting hardware' | 'Planned';
   readonly summary: string;
   readonly points?: readonly string[];
-  readonly groups?: readonly JourneyStageGroup[];
-  readonly status?: string;
-  readonly note?: string;
 }
 
-/** Conceptual development stages. Historical dates are deliberately not stated. */
-export const engineeringJourney: readonly JourneyStage[] = [
+const stages = [
   {
-    id: 'challenge',
-    number: 1,
-    title: 'Identifying the challenge',
+    id: 'system-concept',
+    title: 'System Concept & Architecture',
+    status: 'Established',
     summary:
-      'The project originated from a practical need within Swedish RC pylon racing. Traditional pylon racing requires several competition officials to judge each aircraft.',
+      'PylonTrack began with the staffing challenge of manually judging RC pylon races. The concept defines electronic turn and cut signals, independent aircraft identification and race timing for F3D and F3E courses.',
     points: [
-      'Manual judging creates organisational challenges.',
-      'Recruiting enough officials can make national competitions difficult to arrange.',
-      'Reducing this dependency could help sustain and grow the sport.',
+      'The selected concept uses aircraft-mounted UWB transmitters and pairs of receivers at each pylon.',
+      'The requirements cover judging planes, start and finish detection, multiple aircraft and practical field installation.',
     ],
   },
   {
-    id: 'requirements',
-    number: 2,
-    title: 'Establishing system requirements',
+    id: 'modelling-feasibility',
+    title: 'Mathematical Modelling & Feasibility',
+    status: 'Established',
     summary:
-      'The project defined what an electronic judging and timing system would need to support.',
+      'Trajectory models and judging-plane crossing simulations investigate when a passage should count, including wide turns, cuts and recoveries. Theoretical time difference of arrival (TDoA) studies explore the effects of receiver geometry, flight speed and direction, and measurement uncertainty.',
+    points: ['The feasibility results come from mathematical models and simulated trajectories.'],
+  },
+  {
+    id: 'virtual-verification',
+    title: 'Software Development & Virtual Verification',
+    status: 'In progress',
+    summary:
+      'The portable firmware core, virtual hardware models and guided verification tools support investigation of measurement timing, integration and fault scenarios before physical hardware tests.',
+  },
+  {
+    id: 'embedded-firmware',
+    title: 'Embedded Firmware Development',
+    status: 'In progress',
+    summary:
+      'The first embedded PylonTrack firmware successfully compiled and linked for the selected UWB development kit. Software verification and reproducible builds give the project a starting point for running the firmware on the board.',
     points: [
-      'High-speed racing aircraft.',
-      'Multiple aircraft racing simultaneously, each identified independently.',
-      'Pylon passage detection, turn and cut indications, and automatic lap timing.',
-      'Race results and both training and competition use.',
-      'Practical installation at existing model flying fields.',
+      'Flashing, radio communication and physical timestamp acquisition remain to be demonstrated.',
     ],
-    note: 'The system should ultimately be practical to transport, install and operate.',
   },
   {
-    id: 'technologies',
-    number: 3,
-    title: 'Evaluating alternative technologies',
+    id: 'hardware-mechanical-preparation',
+    title: 'Hardware & Mechanical Preparation',
+    status: 'In progress',
     summary:
-      'Different technical approaches were considered before selecting the current technology. UWB-based radio detection was selected as the preferred development direction.',
+      'The immediate focus is preparing for physical UWB integration, laboratory measurements and later flight testing. Mechanical work covers adjustable receiver brackets, board mounts and supports for an aluminium-profile laboratory rig.',
     points: [
-      'Installation complexity',
-      'Calibration requirements',
-      'Detection reliability',
-      'Environmental sensitivity',
-      'Hardware requirements',
-      'Operational complexity',
-      'Cost',
-      'Scalability',
-      'Simultaneous aircraft detection',
+      'The UWB kit is selected. Procurement preparation includes SDK access, licensing and regulatory clarification.',
+      'Hardware delivery, manufacture and physical validation of the CAD designs remain unconfirmed.',
     ],
-    note: 'The comparison was conceptual. It does not include numerical scores or physical tests of the alternatives.',
   },
   {
-    id: 'receivers',
-    number: 4,
-    title: 'Receiver architecture iterations',
-    summary:
-      'The receiver architecture was not selected immediately. Different approaches to receiver placement and sensor geometry were evaluated and refined.',
-    points: [
-      'Receiver positioning.',
-      'Judging-plane orientation.',
-      'Detection geometry.',
-      'Aircraft movement relative to the pylons.',
-      'Installation practicality.',
-      'Independent aircraft identification.',
-    ],
-    note: 'These iterations led to the current architecture, which uses two receivers per pylon.',
-  },
-  {
-    id: 'uwb',
-    number: 5,
-    title: 'Selecting the UWB architecture',
-    summary:
-      'The proposed architecture uses a small UWB transmitter carried by each aircraft and two UWB receivers at each pylon, arranged symmetrically around the pylon.',
-    points: [
-      'Receiver alignment is perpendicular to the corresponding judging plane.',
-      'Receiver positions remain fixed.',
-      'Aircraft passages are detected electronically and communicated to the race-control and timing system.',
-    ],
-    note: 'When an aircraft crosses the ideal judging plane, its distances to the two receivers are equal. The receiver arrangement allows the system to examine differences in radio signal arrival times.',
-  },
-  {
-    id: 'virtual-lab',
-    number: 6,
-    title: 'Virtual hardware laboratory',
-    summary:
-      'A virtual hardware laboratory was developed to investigate the theoretical feasibility of the proposed system before purchasing and integrating physical hardware. This is virtual testing and simulation only.',
-    points: [
-      'High-speed aircraft movement.',
-      'Simulated radio signal arrival times and receiver timing behaviour.',
-      'Aircraft altitude variation.',
-      'Radio communication reliability scenarios.',
-      'Timing and synchronisation challenges.',
-      'Multiple-aircraft considerations.',
-    ],
-    note: 'No physical UWB development kits have been received, integrated or tested.',
-  },
-  {
-    id: 'judging-simulations',
-    number: 7,
-    title: 'Detection principle and judging simulations',
-    summary:
-      'Extensive simulation work examined how electronic judging should behave under realistic and challenging racing trajectories. A valid passage is based on crossing the relevant judging plane rather than on keeping an arbitrary distance from the physical pylon.',
-    points: [
-      'Normal pylon passages and wide turns.',
-      'Tight but valid turns and genuine cuts.',
-      'Consecutive cuts and deep-recovery manoeuvres.',
-      'Independent judging of multiple aircraft.',
-    ],
-    note: 'Successful trajectory simulations do not constitute physical hardware validation.',
-  },
-  {
-    id: 'firmware',
-    number: 8,
-    title: 'Firmware development',
-    summary:
-      'Initial firmware development and software-based verification are underway. The firmware is intended to support the core functions of the physical system.',
-    note: 'The firmware has not yet been validated on physical hardware.',
-  },
-  {
-    id: 'simulator',
-    number: 9,
-    title: 'Interactive simulator',
-    summary:
-      'The public simulator is an important project milestone. It demonstrates single-aircraft training, three-aircraft racing, pylon judging, turn indications, cut penalties, disqualification, race timing and printable race results.',
-    note: 'The public simulator is a software demonstration. It is separate from the future physical system.',
-  },
-  {
-    id: 'physical-validation',
-    number: 10,
-    title: 'Preparing for physical validation',
-    summary:
-      'The next steps are hardware procurement, prototype assembly, firmware integration and bench testing. They will be followed by initial flight testing, multi-aircraft testing, complete system integration and competition validation.',
-    note: 'The virtual engineering work is intended to reduce uncertainty and provide a stronger starting point for physical prototype development. It does not demonstrate physical-system performance or regulatory approval.',
-  },
-  {
-    id: 'race-management',
-    number: 11,
-    title: 'Race Management and Operator Interface',
+    id: 'bench-testing',
+    title: 'Hardware Integration & Bench Testing',
     status: 'Planned',
     summary:
-      'An electronic judging system must be practical to operate during a real competition. PylonTrack will therefore require a dedicated race management interface that brings the electronic judging stations, starter controls, timing system and competition officials together.',
-    groups: [
-      {
-        heading: 'Race management application',
-        items: [
-          'Operator GUI for competition officials.',
-          'Pilot and aircraft registration.',
-          'Heat configuration.',
-          'Aircraft identification and assignment.',
-          'Live race monitoring.',
-          'Lap timing and race status.',
-          'Automatic cut penalties and disqualification.',
-          'Race results and rankings.',
-        ],
-      },
-      {
-        heading: 'Starter control unit',
-        items: [
-          'Dedicated practical interface for the starter.',
-          'Initiation of the 60-second preparation period.',
-          'Shortcut to ten seconds when all pilots are ready.',
-          'Audible starting signals.',
-          'Clear race status indication.',
-        ],
-      },
-      {
-        heading: 'System communication',
-        items: [
-          'Communication between independent pylon receiver stations.',
-          'Communication with the race-control system.',
-          'Communication with the physical turn and cut signal box.',
-          'Integration of the start/finish station.',
-          'Central collection of race events.',
-        ],
-      },
-      {
-        heading: 'Results and reporting',
-        items: [
-          'Printable individual pilot time slips.',
-          'Lap times.',
-          'Total race times.',
-          'Cut penalties.',
-          'Disqualification status.',
-          'P1 reaction-time information where applicable.',
-          'Race results storage.',
-          'Data export.',
-        ],
-      },
+      'Prepare the kits, assemble the adjustable rig, flash the embedded firmware and establish radio communication and physical timestamp acquisition.',
+    points: [
+      'Check receiver positioning and synchronisation, collect static measurements and investigate repeatability.',
+      'Demonstrate an initial judging-plane crossing and characterise measurement uncertainty and detection latency.',
     ],
-    note: 'The public interactive simulator already demonstrates several of these functions conceptually. The operational race management GUI, physical starter unit, hardware communication and complete system integration remain future development activities and have not been developed or validated.',
+  },
+  {
+    id: 'outdoor-airborne-testing',
+    title: 'Outdoor & Initial Airborne Testing',
+    status: 'Planned',
+    summary:
+      'Use static and dynamic ground tests to investigate distance, antenna orientation, environment and detection reliability. Then use an aircraft-mounted transmitter in controlled flights to study altitude, direction and physical crossings.',
+  },
+  {
+    id: 'high-speed-multi-aircraft',
+    title: 'High-Speed & Multi-Aircraft Validation',
+    status: 'Planned',
+    summary:
+      'Measure crossing accuracy, latency and reliability at representative F3D and F3E flight speeds and compare the results with theoretical estimates. Verify independent aircraft identification and timing during simultaneous or closely spaced passages.',
+  },
+  {
+    id: 'operator-equipment',
+    title: 'Operator Equipment & Race Management',
+    status: 'Planned',
+    summary:
+      'Develop receiver stations, enclosures, physical TURN and CUT signals, starter controls and the power and communication infrastructure.',
+    points: [
+      'Plan pilot and aircraft registration, heat configuration, live judging, timing and penalty handling.',
+      'Provide race results, individual time slips, storage and export for officials.',
+    ],
+  },
+  {
+    id: 'system-integration',
+    title: 'Complete System Integration',
+    status: 'Planned',
+    summary:
+      'Connect P1, P2, P3 and start and finish detection. Integrate firmware, stations, mechanical equipment, communication and operator tools for end-to-end reliability testing and competition preparation.',
+  },
+  {
+    id: 'competition-validation',
+    title: 'Competition Validation',
+    status: 'Planned',
+    summary:
+      'Run representative competition trials, compare with conventional judging where appropriate and assess operational performance and practical suitability.',
+  },
+] as const satisfies readonly Omit<JourneyStage, 'number'>[];
+
+export type JourneyStageId = (typeof stages)[number]['id'];
+
+export const currentStageId: JourneyStageId = 'hardware-mechanical-preparation';
+
+export const engineeringJourney: readonly JourneyStage[] = stages.map((stage, index) => ({
+  ...stage,
+  number: index + 1,
+}));
+
+interface JourneyAchievement {
+  readonly title: string;
+  readonly status: string;
+  readonly summary: string;
+  readonly points?: readonly string[];
+  readonly link?: { readonly path: AppPath; readonly label: string };
+}
+
+export const journeyAchievements: readonly JourneyAchievement[] = [
+  {
+    title: 'Public Race Simulator',
+    status: 'Completed',
+    summary:
+      'Single-aircraft training and three-aircraft heats demonstrate flight trajectories, judging-plane crossings, turn and cut indications, race timing, penalties, disqualification and printable time slips in software.',
+    link: { path: '/simulator', label: 'Open the race simulator' },
+  },
+  {
+    title: 'Portable Firmware Core',
+    status: 'In progress',
+    summary:
+      'Portable components support software verification of measurement and timestamp processing, timing behaviour and fault handling while the overall firmware continues to develop.',
+  },
+  {
+    title: 'Virtual Hardware Lab',
+    status: 'Established · virtual verification',
+    summary:
+      'Simulated transmitters and receivers support timing studies, controlled fault scenarios, automated checks and virtual integration. Software diagnostics help investigate outcomes.',
+  },
+  {
+    title: 'Guided Hardware Test Environment',
+    status: 'Software implementation completed',
+    summary:
+      'Structured, repeatable test procedures and combined test sequences are ready in software to guide future laboratory and outdoor measurements. Physical execution remains pending.',
+  },
+  {
+    title: 'PylonTrack Accuracy Explorer',
+    status: 'Completed · theoretical estimates',
+    summary:
+      'The standalone Windows explorer was followed by the public website tool. Vary altitude, lateral displacement, speed, flight direction, climb or dive angle, receiver geometry and assumed measurement uncertainty.',
+    points: [
+      'Spatial uncertainty estimates the uncertainty in crossing position. TDoA sensitivity describes how strongly arrival-time difference changes with position.',
+      'Speed across the judging plane and spatial uncertainty determine the estimated crossing-time uncertainty.',
+    ],
+    link: { path: '/accuracy-explorer', label: 'Open the Accuracy Explorer' },
+  },
+  {
+    title: 'Public Website & Project Communication',
+    status: 'Established',
+    summary:
+      'The public website brings the project introduction, interactive tools, Engineering Journey and roadmap together with the news archive, project videos and fundraising information.',
+  },
+  {
+    title: 'Official PT Orbital Visual Identity',
+    status: 'Established',
+    summary:
+      'PylonTrack Branding v1.0 established the PT Orbital mark, approved digital variants and branding guidelines. The website uses the approved identity, which can also guide future software, documentation and equipment.',
   },
 ];
+
+export const developmentSnapshot = [
+  {
+    value: '56,000+',
+    label: 'Lines of source code',
+    description: 'Across software, firmware, simulation, verification and mechanical design.',
+  },
+  {
+    value: '≈31%',
+    label: 'Code dedicated to automated testing',
+    description: 'Part of the project-authored codebase at the snapshot date.',
+  },
+] as const;

@@ -78,6 +78,30 @@ test('development dashboard shows milestone statuses and separates physical vali
   await expect(page.getByRole('heading', { name: 'UWB hardware selection' })).toBeVisible();
 });
 
+test('Engineering Journey deep links focus the journey and keep the current marker aligned', async ({
+  page,
+}) => {
+  await page.goto('./#/development?section=engineering-journey');
+  const journey = page.getByRole('region', { name: 'The Engineering Journey' });
+  await expect(journey).toBeFocused();
+  await journey.getByRole('link', { name: 'Jump to the current stage' }).click();
+  const current = journey.locator('[aria-current="step"]');
+  await expect(current).toBeFocused();
+  await expect(
+    current.getByRole('heading', { name: 'Hardware & Mechanical Preparation' }),
+  ).toBeVisible();
+  await expect(current.getByText('CURRENT STAGE')).toBeVisible();
+  await expect(current.locator('svg')).toBeInViewport();
+  await expect(journey.getByRole('link', { name: 'Open the race simulator' })).toHaveAttribute(
+    'href',
+    '#/simulator',
+  );
+  await expect(journey.getByRole('link', { name: 'Open the Accuracy Explorer' })).toHaveAttribute(
+    'href',
+    '#/accuracy-explorer',
+  );
+});
+
 test('simulator starts the preparation countdown and shows the timing table', async ({ page }) => {
   await page.goto('./#/simulator');
   await expect(page.getByRole('status')).toHaveText(/Ready/);

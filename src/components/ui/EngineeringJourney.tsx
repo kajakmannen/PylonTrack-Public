@@ -1,5 +1,12 @@
-import { ArrowRight } from 'lucide-react';
-import { engineeringJourney, type JourneyStage } from '../../content/journey';
+import { useEffect, useRef } from 'react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import {
+  currentStageId,
+  developmentSnapshot,
+  engineeringJourney,
+  journeyAchievements,
+  type JourneyStageId,
+} from '../../content/journey';
 import {
   GEOMETRY_PANELS,
   PYLON,
@@ -9,7 +16,6 @@ import {
   type GeometryPanel,
 } from '../../content/receiverGeometry';
 import { hrefFor } from '../../lib/router';
-import { ButtonLink } from './Button';
 import { SectionHeading } from './Typography';
 
 /** Top-down F3D-style silhouette, nose towards +x, centred on the origin. */
@@ -191,112 +197,210 @@ function TechnologyComparison() {
   );
 }
 
-function StageVisual({ stage }: { readonly stage: JourneyStage }) {
-  if (stage.id === 'technologies') return <TechnologyComparison />;
-  if (stage.id === 'uwb') return <ReceiverGeometry />;
-  if (stage.id === 'simulator') {
-    return (
-      <div className="mt-6">
-        <ButtonLink href={hrefFor('/simulator')} variant="racing">
-          Launch the public simulator
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </ButtonLink>
-      </div>
-    );
-  }
-  if (stage.id === 'judging-simulations') {
-    return (
-      <div className="mt-6">
-        <ButtonLink href={hrefFor('/media')} variant="secondary">
-          Watch development videos
-        </ButtonLink>
-      </div>
-    );
-  }
-  return null;
+function CurrentAircraft() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="-22 -28 44 54"
+      className="relative z-10 size-9 overflow-visible text-signal-cyan drop-shadow-[0_0_6px_#22d3ee80] sm:size-12"
+    >
+      <path d="M-5 -24v-7M0 -26v-9M5 -24v-7" stroke="currentColor" opacity=".55" />
+      <path
+        d="M24 0 Q23 -1.6 18 -1.7 L8 -2.2 L0 -18.5 Q-.6 -20 -3 -19 L-4 -3.2 L-15 -1.5 L-20 -7.5 L-23 -7.5 L-22 -1.2 L-25 0 L-22 1.2 L-23 7.5 L-20 7.5 L-15 1.5 L-4 3.2 L-3 19 Q-.6 20 0 18.5 L8 2.2 L18 1.7 Q23 1.6 24 0Z"
+        transform="rotate(90)"
+        fill="currentColor"
+      />
+    </svg>
+  );
 }
 
-/**
- * Chronological account of the engineering work. Stages are conceptual and
- * deliberately carry no historical dates or performance figures.
- */
+export function JourneyTimeline({ currentId }: { currentId: JourneyStageId }) {
+  const currentIndex = engineeringJourney.findIndex(({ id }) => id === currentId);
+
+  return (
+    <ol aria-label="Engineering stages" className="mt-8">
+      {engineeringJourney.map((stage, index) => {
+        const current = stage.id === currentId;
+        const passed = index < currentIndex;
+        const travelled = 'border-l-2 border-racing-red';
+        const ahead = 'border-l-2 border-dashed border-graphite-600';
+
+        return (
+          <li
+            key={stage.id}
+            aria-current={current ? 'step' : undefined}
+            tabIndex={current ? -1 : undefined}
+            className="grid scroll-mt-20 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-2 pb-4 last:pb-0 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-x-5"
+          >
+            <div aria-hidden="true" className="relative flex justify-center">
+              {index > 0 && (
+                <span
+                  className={`absolute top-0 left-1/2 h-8 -translate-x-1/2 ${passed || current ? travelled : ahead}`}
+                />
+              )}
+              {index < engineeringJourney.length - 1 && (
+                <span
+                  className={`absolute top-8 -bottom-4 left-1/2 -translate-x-1/2 ${passed ? travelled : ahead}`}
+                />
+              )}
+              <div className="relative mt-3 flex size-10 items-center justify-center">
+                {current ? (
+                  <span className="flex size-full items-center justify-center rounded-full bg-navy-950">
+                    <CurrentAircraft />
+                  </span>
+                ) : (
+                  <span
+                    className={`flex size-7 items-center justify-center rounded-full border bg-graphite-950 font-mono text-xs ${passed ? 'border-racing-red text-graphite-100' : 'border-graphite-600 text-graphite-300'}`}
+                  >
+                    {stage.number}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div
+              className={`rounded-panel border px-3 py-4 sm:px-5 ${current ? 'border-racing-red/70 bg-navy-950/85' : 'surface-panel border-graphite-700'}`}
+            >
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {current && (
+                  <p className="telemetry-label font-bold text-signal-cyan">CURRENT STAGE</p>
+                )}
+                <p className="rounded-sm border border-graphite-600 px-2 py-0.5 text-xs text-graphite-100">
+                  {stage.status}
+                </p>
+              </div>
+              <h3 className="font-display mt-2 text-lg font-semibold text-graphite-50 sm:text-xl">
+                {stage.title}
+              </h3>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-graphite-300">
+                {stage.summary}
+              </p>
+              {stage.points && (
+                <ul className="mt-2 max-w-3xl list-disc space-y-1 pl-4 text-sm text-graphite-300">
+                  {stage.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              )}
+              {stage.id === 'system-concept' && (
+                <details className="mt-3 border-t border-graphite-700 pt-3">
+                  <summary className="cursor-pointer text-sm font-medium text-signal-cyan">
+                    Explore the technology and receiver geometry
+                  </summary>
+                  <TechnologyComparison />
+                  <ReceiverGeometry />
+                </details>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function EngineeringJourney() {
+  const journey = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const scrollToSection = () => {
+      const section = new URLSearchParams(window.location.hash.split('?')[1]).get('section');
+      const target =
+        section === 'engineering-journey'
+          ? journey.current
+          : section === 'current-stage'
+            ? journey.current?.querySelector<HTMLElement>('[aria-current="step"]')
+            : null;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView();
+    };
+    scrollToSection();
+    window.addEventListener('hashchange', scrollToSection);
+    return () => {
+      window.removeEventListener('hashchange', scrollToSection);
+    };
+  }, []);
+
   return (
     <section
-      className="mx-auto max-w-6xl border-t border-graphite-800 px-4 py-16 sm:px-6 sm:py-20"
+      ref={journey}
+      tabIndex={-1}
+      className="mx-auto max-w-6xl scroll-mt-16 border-t border-graphite-800 px-4 py-10 focus-visible:outline-none sm:px-6 sm:py-12"
       aria-labelledby="journey-heading"
     >
       <SectionHeading
         id="journey-heading"
-        eyebrow="Engineering journey"
         title="The Engineering Journey"
-        description="From the challenges of manual judging to a technically evaluated electronic judging system."
+        description="PylonTrack has progressed through modelling, software development and virtual verification. Work is now focused on preparing for physical UWB integration, laboratory measurements and flight testing. Real-world UWB measurement performance remains to be validated."
       />
-      <ol className="mt-12 flex flex-col gap-6">
-        {engineeringJourney.map((stage) => (
-          <li
-            key={stage.id}
-            className="surface-panel grid gap-4 rounded-[var(--radius-panel)] border border-graphite-700 p-6 sm:grid-cols-[3.5rem_1fr] sm:p-8"
-          >
-            <span
-              aria-hidden="true"
-              className="flex size-12 items-center justify-center rounded-full border border-signal-cyan/60 font-display text-lg font-semibold text-signal-cyan"
+      <a
+        className="mt-4 inline-flex min-h-11 items-center gap-2 font-medium text-signal-cyan hover:underline"
+        href={hrefFor('/development', 'current-stage')}
+      >
+        Jump to the current stage
+        <ArrowDown aria-hidden="true" className="size-4" />
+      </a>
+
+      <section
+        aria-labelledby="journey-snapshot"
+        className="mt-4 rounded-panel border border-graphite-700 border-l-2 border-l-racing-red bg-navy-950/80 p-4 sm:p-5"
+      >
+        <h3 id="journey-snapshot" className="font-display font-semibold text-graphite-100">
+          Development snapshot – 4 December 2026
+        </h3>
+        <dl className="mt-3 grid gap-3 sm:grid-cols-2 sm:gap-6">
+          {developmentSnapshot.map(({ value, label, description }) => (
+            <div key={label} className="flex flex-col">
+              <dt className="order-2 text-sm font-medium text-graphite-100">{label}</dt>
+              <dd className="font-display order-1 text-2xl font-bold text-signal-cyan tabular-nums">
+                {value}
+              </dd>
+              <dd className="order-3 mt-1 text-sm text-graphite-300">{description}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <JourneyTimeline currentId={currentStageId} />
+
+      <section className="mt-10" aria-labelledby="journey-achievements">
+        <h3
+          id="journey-achievements"
+          className="font-display text-xl font-semibold text-graphite-50"
+        >
+          Supporting achievements
+        </h3>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {journeyAchievements.map(({ title, status, summary, points, link }) => (
+            <article
+              key={title}
+              className="surface-panel rounded-panel border border-graphite-700 p-4"
             >
-              {stage.number}
-            </span>
-            <div className="flex flex-col gap-3">
-              <p className="telemetry-label text-graphite-400">
-                Stage {stage.number}
-                {stage.status ? (
-                  <span className="ml-3 rounded-sm border border-signal-cyan/50 px-2 py-0.5 text-signal-cyan">
-                    Status: {stage.status}
-                  </span>
-                ) : null}
-              </p>
-              <h3 className="font-display text-xl font-semibold text-graphite-50">{stage.title}</h3>
-              <p className="max-w-3xl leading-relaxed text-graphite-300">{stage.summary}</p>
-              {stage.groups ? (
-                <div className="grid gap-5 sm:grid-cols-2">
-                  {stage.groups.map((group) => (
-                    <div key={group.heading} className="flex flex-col gap-2">
-                      <h4 className="font-display text-sm font-semibold text-graphite-50">
-                        {group.heading}
-                      </h4>
-                      <ul className="grid gap-1.5 text-sm text-graphite-300">
-                        {group.items.map((item) => (
-                          <li key={item} className="flex gap-2">
-                            <span
-                              aria-hidden="true"
-                              className="mt-2 size-1.5 shrink-0 bg-signal-cyan"
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-              {stage.points ? (
-                <ul className="mt-1 grid gap-2 text-sm text-graphite-300 sm:grid-cols-2">
-                  {stage.points.map((point) => (
-                    <li key={point} className="flex gap-2">
-                      <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 bg-signal-cyan" />
-                      <span>{point}</span>
-                    </li>
+              <p className="text-xs font-medium text-signal-cyan">{status}</p>
+              <h4 className="font-display mt-1 text-base font-semibold text-graphite-50">
+                {title}
+              </h4>
+              <p className="mt-2 text-sm leading-relaxed text-graphite-300">{summary}</p>
+              {points && (
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-graphite-300">
+                  {points.map((point) => (
+                    <li key={point}>{point}</li>
                   ))}
                 </ul>
-              ) : null}
-              {stage.note ? (
-                <p className="mt-1 border-l-2 border-racing-red pl-4 text-sm leading-relaxed text-graphite-400">
-                  {stage.note}
-                </p>
-              ) : null}
-              <StageVisual stage={stage} />
-            </div>
-          </li>
-        ))}
-      </ol>
+              )}
+              {link && (
+                <a
+                  href={hrefFor(link.path)}
+                  className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-signal-cyan hover:underline"
+                >
+                  {link.label}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </a>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
     </section>
   );
 }

@@ -1,11 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { JourneyTimeline } from '../src/components/ui/EngineeringJourney';
 import { ExternalLink } from '../src/components/ui/ExternalLink';
 import { StatusBadge } from '../src/components/ui/StatusBadge';
 import { VideoGallery } from '../src/components/ui/VideoGallery';
 import { YouTubePlaylist } from '../src/components/ui/YouTubePlaylist';
 import { developmentVideos } from '../src/content/videos';
-import { engineeringJourney } from '../src/content/journey';
+import { currentStageId, engineeringJourney } from '../src/content/journey';
 import {
   GEOMETRY_PANELS,
   PYLON,
@@ -46,6 +47,25 @@ describe('EngineeringJourney content', () => {
     expect(engineeringJourney.map((stage) => stage.summary).join(' ')).not.toMatch(
       /\b(19|20)\d{2}\b/,
     );
+  });
+
+  it('moves the accessible current stage and aircraft when the stage ID changes', () => {
+    const { rerender } = render(<JourneyTimeline currentId={currentStageId} />);
+    const initiallyCurrent = screen
+      .getByRole('heading', { name: 'Hardware & Mechanical Preparation' })
+      .closest('li');
+    expect(initiallyCurrent).toHaveAttribute('aria-current', 'step');
+    expect(initiallyCurrent?.querySelector('svg path[transform="rotate(90)"]')).toBeInTheDocument();
+
+    rerender(<JourneyTimeline currentId="bench-testing" />);
+    const next = screen
+      .getByRole('heading', { name: 'Hardware Integration & Bench Testing' })
+      .closest('li');
+    expect(initiallyCurrent).not.toHaveAttribute('aria-current');
+    expect(initiallyCurrent?.querySelector('svg')).toBeNull();
+    expect(next).toHaveAttribute('aria-current', 'step');
+    expect(next?.querySelector('svg path[transform="rotate(90)"]')).toBeInTheDocument();
+    expect(screen.getAllByText('CURRENT STAGE')).toHaveLength(1);
   });
 });
 

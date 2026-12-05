@@ -7,7 +7,7 @@ export interface WebsiteUpdate {
   description: string;
   details?: {
     introduction: string;
-    highlightsTitle: string;
+    highlightsTitle?: string;
     highlights?: readonly string[];
     figures?: readonly { value: string; label: string }[];
     closing: readonly string[];
@@ -17,10 +17,31 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
-  link?: { path: AppPath; label: string };
+  link?: { path: AppPath; label: string; section?: string };
 }
 
 export const websiteUpdates: readonly WebsiteUpdate[] = [
+  {
+    id: 'engineering-journey',
+    version: '1.2.2',
+    headline: 'Engineering Journey Updated',
+    description:
+      "The PylonTrack Engineering Journey has been expanded to provide a more comprehensive overview of the project's development, from the original concept to future competition validation.",
+    details: {
+      introduction:
+        "A new aviation-inspired progress indicator features an F3D racing aircraft marking the project's current engineering stage.",
+      closing: [
+        'The updated journey presents completed achievements, ongoing engineering activities and planned development stages, including firmware development, virtual hardware verification, mechanical preparation, Accuracy Explorer and the official PT Orbital identity.',
+        'Real-world UWB measurement performance remains to be validated.',
+      ],
+    },
+    publishedAt: '2026-12-05',
+    link: {
+      path: '/development',
+      section: 'engineering-journey',
+      label: 'Open the Engineering Journey',
+    },
+  },
   {
     id: 'software-development-milestone',
     version: '1.2.1',

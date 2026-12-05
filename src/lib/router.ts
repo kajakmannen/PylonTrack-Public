@@ -26,8 +26,8 @@ export function isAppPath(path: string): path is AppPath {
   return (APP_PATHS as readonly string[]).includes(path);
 }
 
-export function hrefFor(path: AppPath): string {
-  return `#${path}`;
+export function hrefFor(path: AppPath, section?: string): string {
+  return section ? `#${path}?section=${encodeURIComponent(section)}` : `#${path}`;
 }
 
 function subscribe(onChange: () => void): () => void {
