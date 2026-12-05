@@ -18,7 +18,6 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
-  awaitingPublicationTime?: true;
   photos?: readonly ProjectPhoto[];
   link?: { path: AppPath; label: string; section?: string };
 }
@@ -35,8 +34,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
         'The rig provides a platform for controlled ultra-wideband (UWB) hardware measurements. The next milestone is to bring the UWB electronics into operation and begin the first physical bench tests.',
       closing: [],
     },
-    publishedAt: null,
-    awaitingPublicationTime: true,
+    publishedAt: '2026-12-05T20:25:19Z',
     photos: benchTestRigPhotos,
     link: {
       path: '/development',
@@ -199,9 +197,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
 export function websiteUpdatesForView(includeDrafts: boolean): readonly WebsiteUpdate[] {
   return includeDrafts
     ? websiteUpdates
-    : websiteUpdates.filter(
-        (update) => update.publishedAt !== null || update.awaitingPublicationTime,
-      );
+    : websiteUpdates.filter((update) => update.publishedAt !== null);
 }
 
 const timeZone = 'Europe/Stockholm';
