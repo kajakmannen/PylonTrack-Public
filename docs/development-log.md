@@ -172,3 +172,10 @@
 - Full heats release lanes at 0, 1000 and 2000 ms on the heat clock. Timing, judging events and the receipt flight log use each aircraft's start as zero. CSV exports the start offset and lane colour.
 - The individual Slip action keeps the compact print layout mounted through the browser print lifecycle. The receipt includes separate lap details for P1 crossings, cumulative time and pylon-specific cuts.
 - First published on 5 December 2026 at 19:22:48 CET. The timestamp comes from the successful GitHub Pages deployment.
+
+## v1.2.5 — First physical bench test rig assembled
+
+- The mechanical rig was assembled on 5 December 2026. The owner checked its rigidity. UWB electronics integration and controlled bench measurements are upcoming.
+- Hardware & Mechanical Preparation remains the current Engineering Journey stage. It records the completed assembly milestone and links to the announcement.
+- The four reviewed photographs use compact responsive thumbnails and metadata-stripped WebP files. The owner accepted all three final checks and authorised publication.
+- The publication timestamp will be recorded from the first successful GitHub Pages deployment.

@@ -1,4 +1,9 @@
-import type { AppPath } from '../types/content';
+import type { AppPath, ProjectPhoto } from '../types/content';
+import {
+  benchTestRigAssembledOn,
+  benchTestRigOverview,
+  benchTestRigUpdateId,
+} from './benchTestRig';
 
 export interface JourneyStage {
   readonly id: string;
@@ -7,6 +12,13 @@ export interface JourneyStage {
   readonly status: 'Established' | 'Completed' | 'In progress' | 'Awaiting hardware' | 'Planned';
   readonly summary: string;
   readonly points?: readonly string[];
+  readonly achievement?: {
+    readonly title: string;
+    readonly summary: string;
+    readonly completedOn: string;
+    readonly photo?: ProjectPhoto;
+    readonly updateId: string;
+  };
 }
 
 const stages = [
@@ -54,15 +66,23 @@ const stages = [
       'The immediate focus is preparing for physical UWB integration, laboratory measurements and later flight testing. Mechanical work covers adjustable receiver brackets, board mounts and supports for an aluminium-profile laboratory rig.',
     points: [
       'The UWB kit is selected. Procurement preparation includes SDK access, licensing and regulatory clarification.',
-      'Hardware delivery, manufacture and physical validation of the CAD designs remain unconfirmed.',
+      'Physical UWB integration and measurement are upcoming work.',
     ],
+    achievement: {
+      title: 'First Physical Bench Test Rig Assembled',
+      summary:
+        'The owner checked the assembled mechanical rig and confirmed its rigidity. The next step is to bring the UWB electronics into operation and begin controlled bench measurements.',
+      completedOn: benchTestRigAssembledOn,
+      photo: benchTestRigOverview,
+      updateId: benchTestRigUpdateId,
+    },
   },
   {
     id: 'bench-testing',
     title: 'Hardware Integration & Bench Testing',
     status: 'Planned',
     summary:
-      'Prepare the kits, assemble the adjustable rig, flash the embedded firmware and establish radio communication and physical timestamp acquisition.',
+      'Prepare the UWB kits for use on the adjustable rig, flash the embedded firmware and establish radio communication and physical timestamp acquisition.',
     points: [
       'Check receiver positioning and synchronisation, collect static measurements and investigate repeatability.',
       'Demonstrate an initial judging-plane crossing and characterise measurement uncertainty and detection latency.',

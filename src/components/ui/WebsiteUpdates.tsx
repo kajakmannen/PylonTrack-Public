@@ -1,11 +1,13 @@
+import { useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import {
   formatPublicationDate,
   latestFirst,
   type WebsiteUpdate,
 } from '../../content/websiteUpdates';
-import { hrefFor } from '../../lib/router';
+import { hrefFor, parseHashPath } from '../../lib/router';
 import { OrbitalMark } from './OrbitalMark';
+import { PhotoGallery } from './PhotoGallery';
 
 function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; featured?: boolean }) {
   const { details } = update;
@@ -18,7 +20,7 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
           : 'px-3 py-2.5 sm:px-4'
       }
     >
-      <article className="space-y-1">
+      <article id={`website-update-${update.id}`} tabIndex={-1} className="scroll-mt-24 space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h3
             className={`font-display font-bold text-graphite-50 ${featured ? 'text-base sm:text-lg' : 'text-sm'}`}
@@ -30,7 +32,7 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
             <time dateTime={update.publishedAt} className="text-xs tabular-nums text-graphite-300">
               {formatPublicationDate(update.publishedAt)}
             </time>
-          ) : (
+          ) : update.awaitingPublicationTime ? null : (
             <span className="text-xs font-semibold text-status-experimental">
               Unpublished preview
             </span>
@@ -78,6 +80,11 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
             )}
           </div>
         )}
+        {update.photos?.length ? (
+          <div className="py-1">
+            <PhotoGallery photos={update.photos} />
+          </div>
+        ) : null}
         {update.link && (
           <a
             href={hrefFor(update.link.path, update.link.section)}
@@ -93,11 +100,33 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
 }
 
 export function WebsiteUpdates({ updates }: { updates: readonly WebsiteUpdate[] }) {
+  const section = useRef<HTMLElement>(null);
   const sorted = latestFirst(updates);
   const recent = sorted.slice(0, 3);
   const older = sorted.slice(3);
+
+  useEffect(() => {
+    const focusUpdate = () => {
+      const { hash } = window.location;
+      if (parseHashPath(hash) !== '/') return;
+      const target = new URLSearchParams(hash.split('?')[1]).get('section');
+      if (!target?.startsWith('website-update-')) return;
+      const entry = document.getElementById(target);
+      if (!entry || !section.current?.contains(entry)) return;
+      const archive = entry.closest('details');
+      if (archive) archive.open = true;
+      entry.focus({ preventScroll: true });
+      entry.scrollIntoView();
+    };
+    focusUpdate();
+    window.addEventListener('hashchange', focusUpdate);
+    return () => {
+      window.removeEventListener('hashchange', focusUpdate);
+    };
+  }, []);
   return (
     <section
+      ref={section}
       aria-labelledby="website-updates"
       className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-7"
     >

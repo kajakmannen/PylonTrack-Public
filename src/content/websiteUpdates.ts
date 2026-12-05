@@ -1,4 +1,5 @@
-import type { AppPath } from '../types/content';
+import type { AppPath, ProjectPhoto } from '../types/content';
+import { benchTestRigPhotos, benchTestRigUpdateId } from './benchTestRig';
 
 export interface WebsiteUpdate {
   id: string;
@@ -17,10 +18,32 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
+  awaitingPublicationTime?: true;
+  photos?: readonly ProjectPhoto[];
   link?: { path: AppPath; label: string; section?: string };
 }
 
 export const websiteUpdates: readonly WebsiteUpdate[] = [
+  {
+    id: benchTestRigUpdateId,
+    version: '1.2.5',
+    headline: 'From Simulation to Physical Hardware',
+    description:
+      'PylonTrack has manufactured and assembled its first physical bench test rig. The project owner checked the assembled rig and confirmed its mechanical rigidity.',
+    details: {
+      introduction:
+        'The rig provides a platform for controlled ultra-wideband (UWB) hardware measurements. The next milestone is to bring the UWB electronics into operation and begin the first physical bench tests.',
+      closing: [],
+    },
+    publishedAt: null,
+    awaitingPublicationTime: true,
+    photos: benchTestRigPhotos,
+    link: {
+      path: '/development',
+      section: 'engineering-journey',
+      label: 'Explore the Engineering Journey',
+    },
+  },
   {
     id: 'simulator-lap-timing',
     version: '1.2.4',
@@ -172,6 +195,14 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
     publishedAt: '2026-12-01T12:02:04Z',
   },
 ];
+
+export function websiteUpdatesForView(includeDrafts: boolean): readonly WebsiteUpdate[] {
+  return includeDrafts
+    ? websiteUpdates
+    : websiteUpdates.filter(
+        (update) => update.publishedAt !== null || update.awaitingPublicationTime,
+      );
+}
 
 const timeZone = 'Europe/Stockholm';
 const localDay = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' });

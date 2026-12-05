@@ -131,6 +131,60 @@ describe('Home page website update log', () => {
     expect(preview?.querySelector('time')).toBeNull();
   });
 
+  it('keeps archived image details expandable and returns focus to the thumbnail', () => {
+    const photo = {
+      previews: [{ src: '/branding/pylontrack-logo-black.png', width: 640 }],
+      src: '/branding/pylontrack-logo-reference.png',
+      width: 1774,
+      height: 887,
+      alt: 'Logo used to test image expansion',
+      caption: 'Image expansion test fixture',
+    };
+    const { container } = render(
+      <WebsiteUpdates
+        updates={[
+          ...[1, 2, 3].map((number) => ({
+            ...latestRelease,
+            id: `release-${String(number)}`,
+          })),
+          {
+            id: 'archived-gallery',
+            headline: 'Archived gallery',
+            description: 'Earlier update',
+            publishedAt: '2026-07-01',
+            photos: [photo],
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('Full update history'));
+    expect(screen.getByRole('img', { name: photo.alt })).toHaveAttribute('loading', 'lazy');
+    const opener = screen.getByRole('button', { name: `Enlarge image. ${photo.alt}` });
+    const dialog = container.querySelector('dialog');
+    if (!dialog) throw new Error('Expected the gallery dialog');
+    Object.defineProperties(dialog, {
+      showModal: {
+        value: () => {
+          dialog.open = true;
+        },
+      },
+      close: {
+        value: () => {
+          dialog.open = false;
+          fireEvent(dialog, new Event('close'));
+        },
+      },
+    });
+
+    fireEvent.click(opener);
+    const detail = screen.getByRole('dialog', { name: photo.caption });
+    expect(within(detail).getByRole('img', { name: photo.alt })).toHaveAttribute('src', photo.src);
+    fireEvent.click(within(detail).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(opener).toHaveFocus();
+  });
+
   it('has unique IDs, readable copy and valid publication dates in the production data', () => {
     const ids = websiteUpdates.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);

@@ -15,8 +15,12 @@ import {
   type DistanceRelation,
   type GeometryPanel,
 } from '../../content/receiverGeometry';
+import { formatPublicationDate, websiteUpdatesForView } from '../../content/websiteUpdates';
 import { hrefFor } from '../../lib/router';
 import { SectionHeading } from './Typography';
+import { PhotoGallery } from './PhotoGallery';
+
+const visibleUpdates = websiteUpdatesForView(import.meta.env.DEV);
 
 /** Top-down F3D-style silhouette, nose towards +x, centred on the origin. */
 const AIRCRAFT_PATH =
@@ -222,6 +226,9 @@ export function JourneyTimeline({ currentId }: { currentId: JourneyStageId }) {
       {engineeringJourney.map((stage, index) => {
         const current = stage.id === currentId;
         const passed = index < currentIndex;
+        const achievement = stage.achievement;
+        const showAchievement =
+          achievement && visibleUpdates.some(({ id }) => id === achievement.updateId);
         const travelled = 'border-l-2 border-racing-red';
         const ahead = 'border-l-2 border-dashed border-graphite-600';
 
@@ -281,6 +288,31 @@ export function JourneyTimeline({ currentId }: { currentId: JourneyStageId }) {
                     <li key={point}>{point}</li>
                   ))}
                 </ul>
+              )}
+              {showAchievement && (
+                <div className="mt-4 flex flex-col items-start gap-2 border-t border-graphite-700 pt-4 sm:flex-row sm:gap-4">
+                  <div className="min-w-0 max-w-xl">
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs">
+                      <span className="font-medium text-signal-cyan">Completed</span>
+                      <time dateTime={achievement.completedOn} className="text-graphite-300">
+                        {formatPublicationDate(achievement.completedOn)}
+                      </time>
+                    </div>
+                    <h4 className="font-display mt-1 font-semibold text-graphite-50">
+                      {achievement.title}
+                    </h4>
+                    <p className="mt-1 text-sm leading-relaxed text-graphite-300">
+                      {achievement.summary}
+                    </p>
+                    <a
+                      href={hrefFor('/', `website-update-${achievement.updateId}`)}
+                      className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-signal-cyan hover:underline"
+                    >
+                      Read the bench-test rig announcement
+                    </a>
+                  </div>
+                  {achievement.photo && <PhotoGallery photos={[achievement.photo]} />}
+                </div>
               )}
               {stage.id === 'system-concept' && (
                 <details className="mt-3 border-t border-graphite-700 pt-3">

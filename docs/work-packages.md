@@ -18,6 +18,7 @@ Status key: **Done** (verified in the workspace), **Approved** (scope agreed, no
 ## Open items for owner
 
 - Website v1.2.4 passed all nine owner acceptance checks. The owner approved release to GitHub Pages.
+- Website v1.2.5 passed all three owner acceptance checks. The owner approved release to GitHub Pages.
 
 - Licence selection (currently `UNLICENSED`; no open-source licence granted).
 - Original master prompt text, for public background copy (current copy is draft).

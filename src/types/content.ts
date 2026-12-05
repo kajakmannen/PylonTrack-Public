@@ -62,3 +62,12 @@ export interface DevelopmentUpdate {
   title: string;
   body: string;
 }
+
+export interface ProjectPhoto {
+  readonly src: string;
+  readonly previews: readonly { readonly src: string; readonly width: number }[];
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+  readonly caption: string;
+}
