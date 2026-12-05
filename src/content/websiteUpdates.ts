@@ -35,7 +35,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
         'Real-world UWB measurement performance remains to be validated.',
       ],
     },
-    publishedAt: '2026-12-05',
+    publishedAt: '2026-12-05T07:13:38Z',
     link: {
       path: '/development',
       section: 'engineering-journey',
