@@ -17,7 +17,6 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
-  awaitingPublicationTime?: true;
   link?: { path: AppPath; label: string; section?: string };
 }
 
@@ -47,8 +46,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
         'Full heat mode now uses individual aircraft starts separated by one second, with dedicated audible start signals and independent race timing. Aircraft identification follows the standard Red, Yellow and Blue lane colours.',
       ],
     },
-    publishedAt: null,
-    awaitingPublicationTime: true,
+    publishedAt: '2026-12-05T18:22:48Z',
     link: { path: '/simulator', label: 'Open the race simulator' },
   },
   {

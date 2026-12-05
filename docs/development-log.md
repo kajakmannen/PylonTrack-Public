@@ -171,3 +171,4 @@
 - Round and Heat default to 1 and are captured together when preparation starts. Individual slips identify the round, heat, starting lane and available aircraft colour. CSV rows include `round_number` and `heat_number`.
 - Full heats release lanes at 0, 1000 and 2000 ms on the heat clock. Timing, judging events and the receipt flight log use each aircraft's start as zero. CSV exports the start offset and lane colour.
 - The individual Slip action keeps the compact print layout mounted through the browser print lifecycle. The receipt includes separate lap details for P1 crossings, cumulative time and pylon-specific cuts.
+- First published on 5 December 2026 at 19:22:48 CET. The timestamp comes from the successful GitHub Pages deployment.

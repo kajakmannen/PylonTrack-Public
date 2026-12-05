@@ -19,9 +19,7 @@ const sectionClass = 'mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20';
 const sectionBorder = `${sectionClass} border-t border-graphite-800`;
 const visibleUpdates = import.meta.env.DEV
   ? websiteUpdates
-  : websiteUpdates.filter(
-      (update) => update.publishedAt !== null || update.awaitingPublicationTime,
-    );
+  : websiteUpdates.filter((update) => update.publishedAt !== null);
 
 const courseFacts = [
   { value: '180 m', label: 'P1 to P2' },
