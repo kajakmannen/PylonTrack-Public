@@ -1,6 +1,7 @@
 import { useEffect, type ComponentType } from 'react';
 import { SiteLayout } from './components/layout/SiteLayout';
 import { useHashPath, isAppPath } from './lib/router';
+import { trackOutboundClick, trackRoute } from './lib/analytics';
 import { HomePage } from './pages/HomePage';
 import { TechnologyPage } from './pages/TechnologyPage';
 import { SimulatorPage } from './pages/SimulatorPage';
@@ -85,6 +86,19 @@ export function App() {
     document.title = pageTitle;
     document.querySelector('meta[name="description"]')?.setAttribute('content', pageDescription);
   }, [pageTitle, pageDescription]);
+
+  useEffect(() => {
+    trackRoute(path);
+  }, [path]);
+
+  useEffect(() => {
+    document.addEventListener('click', trackOutboundClick);
+    document.addEventListener('auxclick', trackOutboundClick);
+    return () => {
+      document.removeEventListener('click', trackOutboundClick);
+      document.removeEventListener('auxclick', trackOutboundClick);
+    };
+  }, []);
 
   return (
     <SiteLayout>

@@ -17,10 +17,27 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
+  awaitingPublicationTime?: true;
   link?: { path: AppPath; label: string; section?: string };
 }
 
 export const websiteUpdates: readonly WebsiteUpdate[] = [
+  {
+    id: 'visitor-statistics',
+    version: '1.2.3',
+    headline: 'Website Visitor Statistics Introduced',
+    description:
+      'The PylonTrack footer will show estimated unique visitors and, when available, countries reached for each published reporting period. The figures are reviewed and updated periodically.',
+    details: {
+      introduction:
+        'Opt-in Umami Cloud analytics help the project understand interest in the simulator, Accuracy Explorer and other public sections.',
+      closing: [
+        'The live website collects usage statistics only after you opt in. The footer explains how visits are counted and lets you withdraw consent at any time.',
+      ],
+    },
+    publishedAt: '2026-12-05',
+    awaitingPublicationTime: true,
+  },
   {
     id: 'engineering-journey',
     version: '1.2.2',
@@ -154,7 +171,9 @@ export function formatPublicationDate(value: string): string {
 }
 
 export function latestFirst(updates: readonly WebsiteUpdate[]): WebsiteUpdate[] {
-  return [...updates].sort(({ publishedAt: first }, { publishedAt: second }) => {
+  return [...updates].sort((firstUpdate, secondUpdate) => {
+    const first = firstUpdate.publishedAt;
+    const second = secondUpdate.publishedAt;
     if (first === null) return second === null ? 0 : -1;
     if (second === null) return 1;
     const firstHasTime = first.includes('T');
@@ -162,6 +181,11 @@ export function latestFirst(updates: readonly WebsiteUpdate[]): WebsiteUpdate[] 
     if (firstHasTime && secondHasTime) return Date.parse(second) - Date.parse(first);
     const firstDay = firstHasTime ? localDay.format(new Date(first)) : first;
     const secondDay = secondHasTime ? localDay.format(new Date(second)) : second;
-    return secondDay.localeCompare(firstDay) || Number(secondHasTime) - Number(firstHasTime);
+    return (
+      secondDay.localeCompare(firstDay) ||
+      Number(Boolean(secondUpdate.awaitingPublicationTime)) -
+        Number(Boolean(firstUpdate.awaitingPublicationTime)) ||
+      Number(secondHasTime) - Number(firstHasTime)
+    );
   });
 }

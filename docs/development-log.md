@@ -154,3 +154,9 @@
 - Added a vertical racing line and current-stage aircraft, configured by `currentStageId` in `src/content/journey.ts`.
 - Final owner acceptance was 5/5 PASS.
 - First published the revised announcement on 5 December 2026 at 08:13 CET. The timestamp comes from the successful GitHub Pages deployment.
+
+## v1.2.3 — Visitor statistics and analytics
+
+- Final owner acceptance was 5/5 PASS.
+- Configured the registered Umami Cloud website ID and the owner-approved public controller name and privacy contact. Collection requires opt-in on the live site. The footer will show dated public aggregates once the first reviewed snapshot is available.
+- Documented the private dashboard, consent and manual aggregate reporting in [analytics.md](./analytics.md).

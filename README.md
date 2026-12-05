@@ -99,6 +99,7 @@ Content types are defined in `src/types/content.ts`.
 
 ## Documentation
 
+- [docs/analytics.md](./docs/analytics.md) covers analytics setup, consent and the public visitor snapshot.
 - [docs/requirements.md](./docs/requirements.md): approved, public-safe project requirements
 - [AGENTS.md](./AGENTS.md): rules for contributors and automated agents
 - [docs/architecture.md](./docs/architecture.md): structure and design system

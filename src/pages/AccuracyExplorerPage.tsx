@@ -5,6 +5,11 @@ import { CrossingResults, NormalComparison } from '../components/accuracy/Crossi
 import { FlightControls, systemAssumptions } from '../components/accuracy/FlightControls';
 import { FlightDiagram } from '../components/accuracy/FlightDiagrams';
 import { SignalGraph } from '../components/accuracy/SignalGraph';
+import { trackEvent } from '../lib/analytics';
+
+function valuesChanged<T extends object>(current: T, next: T) {
+  return (Object.keys(current) as (keyof T)[]).some((key) => current[key] !== next[key]);
+}
 
 export function AccuracyExplorerPage() {
   const [flight, setFlight] = useState(normalFlight);
@@ -41,9 +46,21 @@ export function AccuracyExplorerPage() {
               flight={flight}
               receivers={receivers}
               scenarioName={scenarioName}
-              onFlightChange={setFlight}
-              onReceiversChange={setReceivers}
+              onFlightChange={(next) => {
+                if (valuesChanged(flight, next)) trackEvent('accuracy_explorer_interaction');
+                setFlight(next);
+              }}
+              onReceiversChange={(next) => {
+                if (valuesChanged(receivers, next)) trackEvent('accuracy_explorer_interaction');
+                setReceivers(next);
+              }}
               onReset={() => {
+                if (
+                  valuesChanged(flight, normalFlight) ||
+                  valuesChanged(receivers, defaultReceivers)
+                ) {
+                  trackEvent('accuracy_explorer_interaction');
+                }
                 setFlight(normalFlight);
                 setReceivers(defaultReceivers);
               }}

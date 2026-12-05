@@ -57,6 +57,7 @@ import {
 } from '../../simulator/scenarios';
 import { buildResults, buildResultsCsv } from '../../simulator/results';
 import { formatCountdown, formatRaceClock } from '../../simulator/format';
+import { simulatorAnalyticsEvent, trackEvent } from '../../lib/analytics';
 
 const REFERENCE_COURSE = createCourse({ ...DEFAULT_COURSE_OPTIONS, raceLaps: DEMO_LAP_COUNT });
 const AIRCRAFT_COLOURS = ['#22d3ee', '#fbbf24', '#e6ebf1'] as const;
@@ -112,6 +113,14 @@ export function LiveSimulator() {
   const [player] = useState<SoundPlayer>(createSoundPlayer);
   const [speaker] = useState<Speaker>(() => createSpeaker(createBrowserSpeechEngine()));
   const cursorRef = useRef<AudioCursor>(initialAudioCursor());
+  const previousPhase = useRef(session.phase);
+  const phase = session.phase;
+
+  useEffect(() => {
+    const event = simulatorAnalyticsEvent(previousPhase.current, phase, mode);
+    previousPhase.current = phase;
+    if (event) trackEvent(event);
+  }, [phase, mode]);
 
   const scenario = useMemo(() => createScenario(mode, scenarioId), [mode, scenarioId]);
   const activeScenario = scenariosForMode(mode).find((definition) => definition.id === scenarioId);

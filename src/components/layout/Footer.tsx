@@ -4,6 +4,7 @@ import { hrefFor } from '../../lib/router';
 import { isConfiguredLink } from '../../lib/links';
 import { ExternalLink } from '../ui/ExternalLink';
 import { Wordmark } from '../ui/Wordmark';
+import { VisitorStatistics } from '../ui/VisitorStatistics';
 
 const footerLinkClass = 'inline-flex min-h-6 items-center text-graphite-300 hover:text-signal-cyan';
 
@@ -49,6 +50,7 @@ export function Footer() {
           <ExternalLink link={externalLinks.faiCiamRules} />
         </div>
       </div>
+      <VisitorStatistics />
       <div className="border-t border-graphite-800">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-graphite-500 sm:px-6">
           PylonTrack is an experimental engineering initiative. It is not certified, approved or
