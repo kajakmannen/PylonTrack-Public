@@ -17,7 +17,6 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
-  awaitingPublicationTime?: true;
   link?: { path: AppPath; label: string; section?: string };
 }
 
@@ -35,8 +34,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
         'The live website collects usage statistics only after you opt in. The footer explains how visits are counted and lets you withdraw consent at any time.',
       ],
     },
-    publishedAt: '2026-12-05',
-    awaitingPublicationTime: true,
+    publishedAt: '2026-12-05T08:19:29Z',
   },
   {
     id: 'engineering-journey',
@@ -171,9 +169,7 @@ export function formatPublicationDate(value: string): string {
 }
 
 export function latestFirst(updates: readonly WebsiteUpdate[]): WebsiteUpdate[] {
-  return [...updates].sort((firstUpdate, secondUpdate) => {
-    const first = firstUpdate.publishedAt;
-    const second = secondUpdate.publishedAt;
+  return [...updates].sort(({ publishedAt: first }, { publishedAt: second }) => {
     if (first === null) return second === null ? 0 : -1;
     if (second === null) return 1;
     const firstHasTime = first.includes('T');
@@ -181,11 +177,6 @@ export function latestFirst(updates: readonly WebsiteUpdate[]): WebsiteUpdate[] 
     if (firstHasTime && secondHasTime) return Date.parse(second) - Date.parse(first);
     const firstDay = firstHasTime ? localDay.format(new Date(first)) : first;
     const secondDay = secondHasTime ? localDay.format(new Date(second)) : second;
-    return (
-      secondDay.localeCompare(firstDay) ||
-      Number(Boolean(secondUpdate.awaitingPublicationTime)) -
-        Number(Boolean(firstUpdate.awaitingPublicationTime)) ||
-      Number(secondHasTime) - Number(firstHasTime)
-    );
+    return secondDay.localeCompare(firstDay) || Number(secondHasTime) - Number(firstHasTime);
   });
 }
