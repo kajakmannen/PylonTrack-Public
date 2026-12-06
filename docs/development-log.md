@@ -184,3 +184,4 @@
 
 - Clarified PylonTrack's independent, non-commercial engineering objectives, acknowledged related development initiatives and expanded the project purpose to include competition judging and independent training with feedback at all three pylons.
 - Owner acceptance was 4/4 PASS. The owner requested the final training description and authorised publication.
+- First published on 6 December 2026 at 14:54:47 CET. The timestamp comes from the first successful GitHub Pages deploy step.
