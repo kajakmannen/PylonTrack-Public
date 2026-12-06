@@ -19,6 +19,7 @@ Status key: **Done** (verified in the workspace), **Approved** (scope agreed, no
 
 - Website v1.2.4 passed all nine owner acceptance checks. The owner approved release to GitHub Pages.
 - Website v1.2.5 passed all three owner acceptance checks and was first published to GitHub Pages on 5 December 2026 at 21:25:19 CET.
+- Website v1.2.6 passed all four owner acceptance checks. The owner authorised publication with the final training description.
 
 - Licence selection (currently `UNLICENSED`; no open-source licence granted).
 - Original master prompt text, for public background copy (current copy is draft).

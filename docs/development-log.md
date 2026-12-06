@@ -179,3 +179,8 @@
 - Hardware & Mechanical Preparation remains the current Engineering Journey stage. It records the completed assembly milestone and links to the announcement.
 - The four reviewed photographs use compact responsive thumbnails and metadata-stripped WebP files. The owner accepted all three final checks and authorised publication.
 - First published on 5 December 2026 at 21:25:19 CET. The timestamp comes from the first successful GitHub Pages deploy step.
+
+## v1.2.6 — Project Purpose and Editorial Clarifications
+
+- Clarified PylonTrack's independent, non-commercial engineering objectives, acknowledged related development initiatives and expanded the project purpose to include competition judging and independent training with feedback at all three pylons.
+- Owner acceptance was 4/4 PASS. The owner requested the final training description and authorised publication.

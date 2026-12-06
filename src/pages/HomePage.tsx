@@ -74,7 +74,7 @@ export function HomePage() {
         description={
           <>
             <p className="text-graphite-100">
-              Developing the next generation of electronic judging and timing for RC pylon racing.
+              Developing an electronic judging and timing system for RC pylon racing.
             </p>
             <p className="mt-4">
               PylonTrack is an independent engineering initiative developing an automated judging
@@ -106,10 +106,22 @@ export function HomePage() {
           title="Running a competition takes many people"
           description="Arranging a national pylon racing competition traditionally requires many manual judges and competition officials, and each event depends on finding them."
         />
-        <p className="mt-6 max-w-3xl leading-relaxed text-graphite-300">
-          Reducing the number of officials needed to judge each turn could make competitions easier
-          to organise and help the sport grow. PylonTrack explores that possibility.
-        </p>
+        <div className="mt-6 max-w-3xl space-y-4 leading-relaxed text-graphite-300">
+          <p>
+            Reducing the number of officials needed to judge each turn could make competitions
+            easier to organise and help the sport grow. PylonTrack explores that possibility.
+          </p>
+          <p>
+            PylonTrack is one of several efforts exploring automated judging and timing in RC pylon
+            racing. We are aware of at least one other development initiative in the Netherlands
+            pursuing similar objectives.
+          </p>
+          <p>
+            Our knowledge of that system's technical implementation remains very limited. PylonTrack
+            represents an independent, non-commercial engineering initiative driven by a desire to
+            learn, explore technology and contribute to the future of the sport.
+          </p>
+        </div>
         <div className="mt-6">
           <ExternalLink link={externalLinks.facebookGroup} />
         </div>
