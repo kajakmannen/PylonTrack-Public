@@ -18,11 +18,11 @@ export function Navbar({ currentPath }: NavbarProps) {
   return (
     <header className="sticky top-0 z-40 bg-graphite-900/85 shadow-[inset_0_-2px_0_var(--color-racing-red)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <a href={hrefFor('/')} className="min-w-0 xl:shrink-0">
+        <a href={hrefFor('/')} className="min-w-0">
           <Wordmark />
         </a>
 
-        <nav aria-label="Primary" className="hidden xl:block">
+        <nav aria-label="Primary" className="hidden shrink-0 xl:block">
           <ul className="flex items-center gap-0.5">
             {navItems.map((item) => {
               const active = item.path === currentPath;
