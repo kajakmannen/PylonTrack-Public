@@ -7,12 +7,14 @@ import { TechnologyPage } from './pages/TechnologyPage';
 import { SimulatorPage } from './pages/SimulatorPage';
 import { AccuracyExplorerPage } from './pages/AccuracyExplorerPage';
 import { DevelopmentPage } from './pages/DevelopmentPage';
+import { MethodologyPage } from './pages/MethodologyPage';
 import { MediaPage } from './pages/MediaPage';
 import { CommunityPage } from './pages/CommunityPage';
 import { SupportPage } from './pages/SupportPage';
 import { AboutPage } from './pages/AboutPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { siteConfig } from './content/site';
+import { methodology } from './lib/methodology';
 import type { AppPath } from './types/content';
 
 interface RouteDefinition {
@@ -50,6 +52,12 @@ const routes: Record<AppPath, RouteDefinition> = {
     component: DevelopmentPage,
     title: 'Development',
     description: 'Public milestones and development updates for the PylonTrack initiative.',
+  },
+  '/methodology': {
+    component: MethodologyPage,
+    title: methodology.page.title,
+    description:
+      'How PylonTrack combines human technical leadership, AI-assisted engineering and verification, with findings from its approved engineering audit.',
   },
   '/media': {
     component: MediaPage,

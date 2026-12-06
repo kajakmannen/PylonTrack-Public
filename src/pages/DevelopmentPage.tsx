@@ -4,6 +4,8 @@ import { MilestoneCard } from '../components/ui/MilestoneCard';
 import { PageHeader } from '../components/ui/PageHeader';
 import { DisclaimerPanel } from '../components/ui/Panels';
 import { SectionHeading } from '../components/ui/Typography';
+import { ButtonLink } from '../components/ui/Button';
+import { hrefFor } from '../lib/router';
 
 import { benchTestRigUpdateId } from '../content/benchTestRig';
 import { developmentPhases, milestones, nextMajorMilestone } from '../content/milestones';
@@ -23,6 +25,11 @@ export function DevelopmentPage() {
         title="Physical PylonTrack development"
         description="A public overview of the development of the physical PylonTrack timing and judging system. Milestones are shown with their status, not as percentages."
         status="in-progress"
+        actions={
+          <ButtonLink variant="secondary" href={hrefFor('/methodology')}>
+            Development Methodology
+          </ButtonLink>
+        }
       />
 
       <section className={sectionClass} aria-labelledby="status-heading">

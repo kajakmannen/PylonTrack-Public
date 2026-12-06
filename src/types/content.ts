@@ -4,6 +4,7 @@ export type AppPath =
   | '/simulator'
   | '/accuracy-explorer'
   | '/development'
+  | '/methodology'
   | '/media'
   | '/community'
   | '/support'

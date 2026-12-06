@@ -2,6 +2,8 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { DisclaimerPanel } from '../components/ui/Panels';
 import { SectionHeading } from '../components/ui/Typography';
 import { projectInfo, siteConfig } from '../content/site';
+import { ButtonLink } from '../components/ui/Button';
+import { hrefFor } from '../lib/router';
 
 const sectionClass = 'mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20';
 
@@ -21,6 +23,11 @@ export function AboutPage() {
           {projectInfo.overview.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+        </div>
+        <div className="mt-5">
+          <ButtonLink variant="secondary" href={hrefFor('/methodology')}>
+            Development Methodology
+          </ButtonLink>
         </div>
       </section>
 

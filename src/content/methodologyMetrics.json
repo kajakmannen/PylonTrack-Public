@@ -1,0 +1,482 @@
+{
+  "presentation": "provider_neutral_website_projection",
+  "source_audit": {
+    "release_version": "2026-12-06.4",
+    "schema_version": "1.1.0"
+  },
+  "page": {
+    "navigation_label": "Development Methodology",
+    "title": "Human-Led, AI-Assisted Engineering",
+    "work_package": "WP-WEB-METHOD"
+  },
+  "reporting": {
+    "baseline_end_inclusive": "2026-12-04",
+    "earliest_observed_feasibility_date": "2026-11-27",
+    "latest_approved_event_date": "2026-12-06",
+    "supplementary_start_inclusive": "2026-12-05",
+    "timezone": "Europe/Stockholm"
+  },
+  "timeline": [
+    {
+      "basis": "approved_record",
+      "date": "2026-11-27",
+      "label": "Earliest retained feasibility discussion",
+      "work_package": "WP-A3"
+    },
+    {
+      "basis": "approved_record",
+      "date": "2026-11-28",
+      "label": "Earliest linked implementation evidence",
+      "work_package": "WP-A2"
+    },
+    {
+      "basis": "owner_supplied_snapshot",
+      "date": "2026-12-04",
+      "label": "Historical code snapshot and Baseline 001 cutoff",
+      "work_package": "WP-A0"
+    },
+    {
+      "basis": "reporting_rule",
+      "date": "2026-12-05",
+      "label": "Supplementary reporting begins",
+      "work_package": "WP-A2"
+    },
+    {
+      "basis": "approved_record",
+      "date": "2026-12-06",
+      "label": "Latest event in the approved audit snapshot",
+      "work_package": "WP-A3"
+    }
+  ],
+  "release_date": "2026-12-06",
+  "historical_code_baseline": {
+    "as_of": "2026-12-04",
+    "basis": "owner_supplied_historical_snapshot",
+    "independently_recounted": false,
+    "source_files": 316,
+    "production_loc": 39316,
+    "test_loc": 17339,
+    "total_source_loc": 56655,
+    "documentation_lines": 16437
+  },
+  "metric_definitions": {
+    "source_files": {
+      "label": "Historical source files",
+      "unit": "files",
+      "population": "Owner-reported source files in the 4 December 2026 code audit.",
+      "acceptance_classification": "Owner-supplied historical measurement",
+      "basis": "owner_supplied_snapshot",
+      "work_package": "WP-A0"
+    },
+    "production_loc": {
+      "label": "Historical production code",
+      "unit": "lines of code",
+      "population": "Owner-classified production LOC in the frozen code snapshot.",
+      "acceptance_classification": "Owner-supplied historical measurement",
+      "basis": "owner_supplied_snapshot",
+      "work_package": "WP-A0"
+    },
+    "test_loc": {
+      "label": "Historical test code",
+      "unit": "lines of code",
+      "population": "Owner-classified test LOC in the frozen code snapshot.",
+      "acceptance_classification": "Owner-supplied historical measurement",
+      "basis": "owner_supplied_snapshot",
+      "work_package": "WP-A0"
+    },
+    "total_source_loc": {
+      "label": "Historical total code",
+      "unit": "lines of code",
+      "population": "Production LOC plus test LOC. Documentation, configuration and generated validation additions are separate.",
+      "acceptance_classification": "Calculated from verified records",
+      "basis": "derived_from_owner_snapshot",
+      "work_package": "WP-A0"
+    },
+    "documentation_lines": {
+      "label": "Historical documentation",
+      "unit": "lines",
+      "population": "Separate owner-reported documentation line total as of the cutoff.",
+      "acceptance_classification": "Owner-supplied historical measurement",
+      "basis": "owner_supplied_snapshot",
+      "work_package": "WP-A0"
+    },
+    "observed_prompt_union": {
+      "label": "Observed written and visual steering cohort",
+      "unit": "events",
+      "population": "Observed image-input events and retained text-only owner observations, counted without double-counting joined events.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3.1 / WP-A6"
+    },
+    "image_assisted_prompts": {
+      "label": "Image-assisted owner prompts",
+      "unit": "events",
+      "population": "Approved owner-channel image input with accompanying visible text, irrespective of the text authorship decision.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3.1"
+    },
+    "image_only_prompts": {
+      "label": "Image-only owner prompts",
+      "unit": "events",
+      "population": "Scoped visual input with no visible inline text and no non-image attachment declarations in the retained record. The 47 events in this class have context-associated project scope.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3.1"
+    },
+    "image_input_events": {
+      "label": "Approved owner image submissions",
+      "unit": "events",
+      "population": "Approved native image-input events. A separate submission can reuse the same image.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3.1 / WP-A4"
+    },
+    "image_instances": {
+      "label": "Submitted image instances",
+      "unit": "images",
+      "population": "All approved attachment instances, including repeated submissions and unresolved byte identities.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3.1 / WP-A4"
+    },
+    "unique_verified_image_payloads": {
+      "label": "Unique byte-verified images",
+      "unit": "images",
+      "population": "Distinct byte-verified image payloads within the chosen period. Re-encoding may yield a new identity.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3.1"
+    },
+    "repeated_exact_image_instances": {
+      "label": "Repeated exact image instances",
+      "unit": "images",
+      "population": "Byte-verified submissions beyond the first exact payload in the chosen period.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3.1"
+    },
+    "unverified_image_instances": {
+      "label": "Image instances with unresolved byte identity",
+      "unit": "images",
+      "population": "Approved attachment instances whose identity was not verified from exact bytes.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3.1"
+    },
+    "observed_visual_prompt_share_percent": {
+      "label": "Visual share of observed prompts",
+      "unit": "percent",
+      "population": "Approved image-input events divided by the combined observed prompt cohort, expressed as a percentage.",
+      "acceptance_classification": "Calculated from verified records",
+      "basis": "calculated_from_observations",
+      "work_package": "WP-A3.1 / WP-A6"
+    },
+    "generated_unique_assignments": {
+      "label": "Unique AI-generated engineering assignments",
+      "unit": "assignments",
+      "population": "Implementation instructions in the audited assistant records, grouped by text equivalence with substantive revisions retained.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3 / WP-A3.1"
+    },
+    "generated_unique_assignment_words": {
+      "label": "Words in unique AI-generated engineering assignments",
+      "unit": "words",
+      "population": "Words across the unique creation population, first eligible date per group.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3 / WP-A4"
+    },
+    "confirmed_native_submissions": {
+      "label": "Confirmed native submissions",
+      "unit": "submissions",
+      "population": "Observed native coding-agent submissions matched to a generated assignment under the accepted evidence rules.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "confirmed_link",
+      "work_package": "WP-A3 / WP-A3.1"
+    },
+    "unique_creations_without_confirmed_transfer": {
+      "label": "Unique creations without confirmed transfer",
+      "unit": "assignments",
+      "population": "Unique creations lacking a confirmed native transfer in the retained sources. Actual use remains unknown.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3 / WP-A3.1"
+    },
+    "executions_observed": {
+      "label": "Recorded model executions",
+      "unit": "executions",
+      "population": "Distinct reconciled model responses or accounting requests. Repeated work can produce additional executions.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "recorded_telemetry",
+      "work_package": "WP-A4"
+    },
+    "input_tokens": {
+      "label": "Recorded inclusive input",
+      "unit": "tokens",
+      "population": "Recorded input including cache reads, with cache writes included in uncached input where reported.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "recorded_telemetry",
+      "work_package": "WP-A4"
+    },
+    "cached_input_tokens": {
+      "label": "Recorded cached input",
+      "unit": "tokens",
+      "population": "Recorded cache reads within inclusive input. The modeled electricity rate for these tokens is positive.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "recorded_telemetry",
+      "work_package": "WP-A4"
+    },
+    "uncached_input_tokens": {
+      "label": "Derived uncached input",
+      "unit": "tokens",
+      "population": "Inclusive input less recorded cache reads. Includes cache writes when applicable.",
+      "acceptance_classification": "Calculated from verified records",
+      "basis": "derived_from_telemetry",
+      "work_package": "WP-A4"
+    },
+    "output_tokens": {
+      "label": "Recorded output",
+      "unit": "tokens",
+      "population": "Generated output tokens. Any reported reasoning breakdown is contained in this total.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "recorded_telemetry",
+      "work_package": "WP-A4"
+    },
+    "reasoning_tokens_reported_in_output": {
+      "label": "Reported reasoning within output",
+      "unit": "tokens",
+      "population": "Known reasoning subset already included in output. The missing breakdown count discloses partial coverage.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "recorded_telemetry",
+      "work_package": "WP-A4"
+    },
+    "reasoning_breakdown_missing_executions": {
+      "label": "Executions with missing reasoning breakdown",
+      "unit": "executions",
+      "population": "Recorded executions with output data and no quantified reasoning field.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A4"
+    },
+    "input_plus_output_tokens": {
+      "label": "Recorded inference token total",
+      "unit": "tokens",
+      "population": "Recorded inclusive input plus output. Visible-text estimates are a different population.",
+      "acceptance_classification": "Calculated from verified records",
+      "basis": "derived_from_telemetry",
+      "work_package": "WP-A4"
+    },
+    "facility_kwh": {
+      "label": "Conditional facility-scaled inference electricity",
+      "unit": "kWh",
+      "population": "Component benchmark proxy for recorded coding-agent inference, scaled with assumed accelerator share and PUE.",
+      "acceptance_classification": "Conditional benchmark-based estimate",
+      "basis": "conditional_benchmark_proxy",
+      "work_package": "WP-A5"
+    },
+    "pending_classification_segments": {
+      "label": "Pending classification review",
+      "unit": "segments",
+      "population": "Retained pending review segments after accepted corrections. Segment counts are distinct from message or assignment counts.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A3.1 / WP-A6"
+    },
+    "visual_no_inline_text_with_nonimage_attachments": {
+      "label": "No-inline-text visual prompts with other attachments",
+      "unit": "events",
+      "population": "Visual events with no visible inline text and with non-image attachment declarations in the retained record. Contents remain unevaluated.",
+      "acceptance_classification": "Verified against available source records",
+      "basis": "observed_scope",
+      "work_package": "WP-A8"
+    }
+  },
+  "periods": [
+    {
+      "id": "baseline_001",
+      "label": "Baseline 001",
+      "start_inclusive": null,
+      "end_inclusive": "2026-12-04",
+      "pending_classification_segments": 495,
+      "assignments": {
+        "generated_unique_assignments": 124,
+        "generated_unique_assignment_words": 107898,
+        "confirmed_native_submissions": 38,
+        "unique_creations_without_confirmed_transfer": 86
+      },
+      "visual": {
+        "observed_prompt_union": 194,
+        "image_input_events": 61,
+        "observed_visual_prompt_share_percent": 31.44,
+        "image_only_prompts": 47,
+        "image_assisted_prompts": 13,
+        "visual_no_inline_text_with_nonimage_attachments": 1,
+        "image_instances": 64,
+        "unique_verified_image_payloads": 63,
+        "repeated_exact_image_instances": 1,
+        "unverified_image_instances": 0
+      },
+      "recorded_inference": {
+        "executions_observed": 10082,
+        "input_tokens": 1168703704,
+        "cached_input_tokens": 1136644267,
+        "uncached_input_tokens": 32059437,
+        "output_tokens": 10272391,
+        "reasoning_tokens_reported_in_output": 5308234,
+        "reasoning_breakdown_missing_executions": 160,
+        "input_plus_output_tokens": 1178976095
+      },
+      "facility_kwh": {
+        "low": 3.9000385485207634,
+        "central_proxy": 7.102704590879824,
+        "high": 30.710128222332223
+      }
+    },
+    {
+      "id": "supplementary",
+      "label": "Supplementary",
+      "start_inclusive": "2026-12-05",
+      "end_inclusive": "2026-12-06",
+      "pending_classification_segments": 20,
+      "assignments": {
+        "generated_unique_assignments": 2,
+        "generated_unique_assignment_words": 1561,
+        "confirmed_native_submissions": 0,
+        "unique_creations_without_confirmed_transfer": 2
+      },
+      "visual": {
+        "observed_prompt_union": 7,
+        "image_input_events": 0,
+        "observed_visual_prompt_share_percent": 0.0,
+        "image_only_prompts": 0,
+        "image_assisted_prompts": 0,
+        "visual_no_inline_text_with_nonimage_attachments": 0,
+        "image_instances": 0,
+        "unique_verified_image_payloads": 0,
+        "repeated_exact_image_instances": 0,
+        "unverified_image_instances": 0
+      },
+      "recorded_inference": {
+        "executions_observed": 1178,
+        "input_tokens": 190848065,
+        "cached_input_tokens": 187140224,
+        "uncached_input_tokens": 3707841,
+        "output_tokens": 486595,
+        "reasoning_tokens_reported_in_output": 178982,
+        "reasoning_breakdown_missing_executions": 0,
+        "input_plus_output_tokens": 191334660
+      },
+      "facility_kwh": {
+        "low": 0.2289050489939266,
+        "central_proxy": 0.4778852570973684,
+        "high": 1.7240557100122222
+      }
+    },
+    {
+      "id": "project_to_date",
+      "label": "Project to date",
+      "start_inclusive": null,
+      "end_inclusive": "2026-12-06",
+      "pending_classification_segments": 515,
+      "assignments": {
+        "generated_unique_assignments": 126,
+        "generated_unique_assignment_words": 109459,
+        "confirmed_native_submissions": 38,
+        "unique_creations_without_confirmed_transfer": 88
+      },
+      "visual": {
+        "observed_prompt_union": 201,
+        "image_input_events": 61,
+        "observed_visual_prompt_share_percent": 30.35,
+        "image_only_prompts": 47,
+        "image_assisted_prompts": 13,
+        "visual_no_inline_text_with_nonimage_attachments": 1,
+        "image_instances": 64,
+        "unique_verified_image_payloads": 63,
+        "repeated_exact_image_instances": 1,
+        "unverified_image_instances": 0
+      },
+      "recorded_inference": {
+        "executions_observed": 11260,
+        "input_tokens": 1359551769,
+        "cached_input_tokens": 1323784491,
+        "uncached_input_tokens": 35767278,
+        "output_tokens": 10758986,
+        "reasoning_tokens_reported_in_output": 5487216,
+        "reasoning_breakdown_missing_executions": 160,
+        "input_plus_output_tokens": 1370310755
+      },
+      "facility_kwh": {
+        "low": 4.12894359751469,
+        "central_proxy": 7.580589847977193,
+        "high": 32.434183932344446
+      }
+    }
+  ],
+  "electricity_calculator": {
+    "basis": "conditional_benchmark_proxy",
+    "joules_per_kwh": 3600000,
+    "benchmark_transfer": {
+      "reference_context_setting_tokens": 131072,
+      "recorded_calls_above_reference_context_setting_percent": 36.04
+    },
+    "cache_parity_sensitivity": {
+      "basis": "audit_rate_replacement_stress",
+      "facility_kwh": 29.575153044495615,
+      "motivating_reference_id": "prefix_cache_sensitivity"
+    },
+    "scenario_parameters": {
+      "low": {
+        "accelerator_share": 0.59,
+        "cached_j_per_token": 0.00054,
+        "fixed_j_per_execution": 0.0,
+        "output_j_per_token": 0.66,
+        "pue": 1.09,
+        "reasoning_output_multiplier": 1.0,
+        "uncached_j_per_token": 0.00643
+      },
+      "central_proxy": {
+        "accelerator_share": 0.57,
+        "cached_j_per_token": 0.00136,
+        "fixed_j_per_execution": 0.0,
+        "output_j_per_token": 0.967,
+        "pue": 1.17,
+        "reasoning_output_multiplier": 1.0,
+        "uncached_j_per_token": 0.0305
+      },
+      "high": {
+        "accelerator_share": 0.55,
+        "cached_j_per_token": 0.00204,
+        "fixed_j_per_execution": 0.0,
+        "output_j_per_token": 3.512,
+        "pue": 1.54,
+        "reasoning_output_multiplier": 1.0,
+        "uncached_j_per_token": 0.03397
+      }
+    },
+    "scenario_sources": {
+      "low": {
+        "accelerator_share_reference_id": "sequential_coding_comparator",
+        "benchmark_reference_id": "coding_agent_energy",
+        "pue_reference_id": "low_pue"
+      },
+      "central_proxy": {
+        "accelerator_share_reference_id": "sequential_coding_comparator",
+        "benchmark_reference_id": "coding_agent_energy",
+        "pue_reference_id": "central_pue"
+      },
+      "high": {
+        "accelerator_share_reference_id": "sequential_coding_comparator",
+        "benchmark_reference_id": "coding_agent_energy",
+        "pue_reference_id": "high_pue"
+      }
+    }
+  },
+  "references": {
+    "coding_agent_energy": "https://aclanthology.org/2026.emnlp-main.867/",
+    "sequential_coding_comparator": "https://arxiv.org/abs/2609.29707v1",
+    "prefix_cache_sensitivity": "https://arxiv.org/abs/2605.05696"
+  }
+}

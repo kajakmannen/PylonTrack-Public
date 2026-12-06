@@ -7,6 +7,7 @@ export const APP_PATHS: readonly AppPath[] = [
   '/simulator',
   '/accuracy-explorer',
   '/development',
+  '/methodology',
   '/media',
   '/community',
   '/support',

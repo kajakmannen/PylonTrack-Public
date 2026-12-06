@@ -24,6 +24,26 @@ export interface WebsiteUpdate {
 
 export const websiteUpdates: readonly WebsiteUpdate[] = [
   {
+    id: 'development-methodology',
+    version: '1.3.0',
+    headline: 'Human-Led, AI-Assisted Engineering',
+    description:
+      'PylonTrack introduces a dedicated Development Methodology section, providing insight into the engineering process behind the project.',
+    details: {
+      introduction:
+        'The new section describes how human domain expertise, technical leadership and engineering decisions are combined with AI-assisted analysis, implementation and verification.',
+      closing: [
+        'It explains the complementary roles of AI Engineering Assistants and AI Development Agents, together with the structured work packages, automated testing and human acceptance decisions that guide development.',
+        'The page also presents approved results from the completed Engineering Effort & AI Energy Audit, including engineering output, multimodal communication, recorded AI inference activity and conditional electricity scenarios.',
+        'Interactive charts, an electricity calculator and detailed methodology descriptions provide transparency into the available data, assumptions and limitations.',
+        'The objective is to share an authentic engineering journey, including its achievements, challenges, corrections and lessons learned.',
+        'Human expertise defines the direction. AI assists the engineering. Verification and human acceptance determine what can be trusted.',
+      ],
+    },
+    publishedAt: null,
+    link: { path: '/methodology', label: 'Explore the Development Methodology' },
+  },
+  {
     id: benchTestRigUpdateId,
     version: '1.2.5',
     headline: 'From Simulation to Physical Hardware',

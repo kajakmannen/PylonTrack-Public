@@ -185,3 +185,14 @@
 - Clarified PylonTrack's independent, non-commercial engineering objectives, acknowledged related development initiatives and expanded the project purpose to include competition judging and independent training with feedback at all three pylons.
 - Owner acceptance was 4/4 PASS. The owner requested the final training description and authorised publication.
 - First published on 6 December 2026 at 14:54:47 CET. The timestamp comes from the first successful GitHub Pages deploy step.
+
+## v1.3.0 — Development Methodology
+
+- Added the methodology route and linked it with the Development and About pages.
+- Integrated the approved Baseline 001 public metrics release `2026-12-06.4` using schema `1.1.0`.
+  The page preserves the historical 4 December 2026 inventory and the separate supplementary
+  activity window. The calculator estimates facility electricity for recorded coding-agent inference
+  from the release's conditional benchmark cases.
+- The provider-neutral presentation uses functional AI roles and reconciled development-agent
+  aggregates. The owner accepted all 12 Gate G2 checks and all five provider-neutral checks
+  and authorised publication.

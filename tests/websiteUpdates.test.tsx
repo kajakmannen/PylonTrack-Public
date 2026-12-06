@@ -204,4 +204,26 @@ describe('Home page website update log', () => {
       expect(new Date(localDate).toISOString().slice(0, 10), id).toBe(localDate);
     }
   });
+
+  it('shows one v1.3.0 methodology announcement with the nine historical entries', () => {
+    render(<WebsiteUpdates updates={websiteUpdates} />);
+
+    const region = screen.getByRole('region', { name: 'Latest Updates' });
+    const [announcement] = within(region).getAllByRole('article');
+    expect(announcement).toHaveAttribute('id', 'website-update-development-methodology');
+    if (!announcement) throw new Error('Expected the v1.3.0 announcement');
+    expect(
+      within(announcement).getByRole('heading', {
+        name: 'v1.3.0 – Human-Led, AI-Assisted Engineering',
+      }),
+    ).toBeVisible();
+    expect(
+      within(announcement).getByRole('link', { name: 'Explore the Development Methodology' }),
+    ).toHaveAttribute('href', '#/methodology');
+    expect(announcement).toHaveTextContent(
+      'Human expertise defines the direction. AI assists the engineering. Verification and human acceptance determine what can be trusted.',
+    );
+    fireEvent.click(within(region).getByText('Full update history'));
+    expect(within(region).getAllByRole('article')).toHaveLength(10);
+  });
 });

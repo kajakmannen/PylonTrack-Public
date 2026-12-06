@@ -17,13 +17,13 @@ export function Navbar({ currentPath }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-graphite-900/85 shadow-[inset_0_-2px_0_var(--color-racing-red)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <a href={hrefFor('/')} className="min-w-0 lg:shrink-0">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a href={hrefFor('/')} className="min-w-0 xl:shrink-0">
           <Wordmark />
         </a>
 
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center min-[70rem]:gap-1">
+        <nav aria-label="Primary" className="hidden xl:block">
+          <ul className="flex items-center gap-0.5">
             {navItems.map((item) => {
               const active = item.path === currentPath;
               return (
@@ -31,7 +31,7 @@ export function Navbar({ currentPath }: NavbarProps) {
                   <a
                     href={hrefFor(item.path)}
                     aria-current={active ? 'page' : undefined}
-                    className={`rounded-md px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-200 min-[70rem]:px-3 ${
+                    className={`rounded-md px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
                       active
                         ? 'bg-graphite-800 text-graphite-50 shadow-[inset_0_-2px_0_var(--color-racing-red)]'
                         : 'text-graphite-300 hover:text-graphite-50'
@@ -45,7 +45,7 @@ export function Navbar({ currentPath }: NavbarProps) {
           </ul>
         </nav>
 
-        <div className="lg:hidden">
+        <div className="xl:hidden">
           <Button
             variant="secondary"
             ariaExpanded={menuOpen}
@@ -80,7 +80,7 @@ export function MobileNav({ currentPath, onNavigate }: MobileNavProps) {
     <nav
       id="mobile-navigation"
       aria-label="Mobile"
-      className="border-t border-graphite-700 bg-graphite-900 lg:hidden"
+      className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-graphite-700 bg-graphite-900 xl:hidden"
     >
       <ul className="mx-auto flex max-w-6xl flex-col px-4 py-3 sm:px-6">
         {navItems.map((item) => {
