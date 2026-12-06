@@ -27,6 +27,7 @@ and five provider-neutral presentation checks. The owner authorised Gate G3 publ
 - Website v1.2.4 passed all nine owner acceptance checks. The owner approved release to GitHub Pages.
 - Website v1.2.5 passed all three owner acceptance checks and was first published to GitHub Pages on 5 December 2026 at 21:25:19 CET.
 - Website v1.2.6 passed all four owner acceptance checks and was first published to GitHub Pages on 6 December 2026 at 14:54:47 CET.
+- Website v1.3.0 passed all 17 owner acceptance checks and was first published to GitHub Pages on 6 December 2026 at 23:33:22 CET.
 
 - Licence selection (currently `UNLICENSED`; no open-source licence granted).
 - Original master prompt text, for public background copy (current copy is draft).

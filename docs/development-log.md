@@ -196,3 +196,4 @@
 - The provider-neutral presentation uses functional AI roles and reconciled development-agent
   aggregates. The owner accepted all 12 Gate G2 checks and all five provider-neutral checks
   and authorised publication.
+- First published on 6 December 2026 at 23:33:22 CET. The timestamp comes from the first successful GitHub Pages deploy step.

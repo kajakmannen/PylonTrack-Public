@@ -40,7 +40,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
         'Human expertise defines the direction. AI assists the engineering. Verification and human acceptance determine what can be trusted.',
       ],
     },
-    publishedAt: null,
+    publishedAt: '2026-12-06T22:33:22Z',
     link: { path: '/methodology', label: 'Explore the Development Methodology' },
   },
   {
