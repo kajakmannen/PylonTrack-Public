@@ -197,3 +197,14 @@
   aggregates. The owner accepted all 12 Gate G2 checks and all five provider-neutral checks
   and authorised publication.
 - First published on 6 December 2026 at 23:33:22 CET. The timestamp comes from the first successful GitHub Pages deploy step.
+
+## v1.3.1 — First Verified Physical UWB Communication
+
+- Added one Latest Updates entry and one dated Engineering Journey achievement. The 24
+  December 2026 physical transmission and 25 December 2026 verified recording are described
+  separately.
+- Set Hardware Integration & Bench Testing as the active stage and updated current hardware
+  status. Repeated transmissions, receiver clock compensation and controlled timing measurements
+  are next.
+- The owner passed all six acceptance checks, including the final Engineering Journey adjustment,
+  and authorised publication.

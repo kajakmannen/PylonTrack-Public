@@ -49,15 +49,31 @@ describe('EngineeringJourney content', () => {
     );
   });
 
+  it('keeps stage maturity separate from progress along the route', () => {
+    expect(engineeringJourney.map(({ status }) => status)).toEqual([
+      'Established',
+      'Established',
+      'In progress',
+      'In progress',
+      'Established',
+      'In progress',
+      'Planned',
+      'Planned',
+      'Planned',
+      'Planned',
+      'Planned',
+    ]);
+  });
+
   it('moves the accessible current stage and aircraft when the stage ID changes', () => {
-    const { rerender } = render(<JourneyTimeline currentId={currentStageId} />);
+    const { rerender } = render(<JourneyTimeline currentId="hardware-mechanical-preparation" />);
     const initiallyCurrent = screen
       .getByRole('heading', { name: 'Hardware & Mechanical Preparation' })
       .closest('li');
     expect(initiallyCurrent).toHaveAttribute('aria-current', 'step');
     expect(initiallyCurrent?.querySelector('svg path[transform="rotate(90)"]')).toBeInTheDocument();
 
-    rerender(<JourneyTimeline currentId="bench-testing" />);
+    rerender(<JourneyTimeline currentId={currentStageId} />);
     const next = screen
       .getByRole('heading', { name: 'Hardware Integration & Bench Testing' })
       .closest('li');

@@ -1,9 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { EngineeringJourney } from '../src/components/ui/EngineeringJourney';
 import { WebsiteUpdates } from '../src/components/ui/WebsiteUpdates';
 import {
   formatPublicationDate,
   websiteUpdates,
+  websiteUpdatesForView,
   type WebsiteUpdate,
 } from '../src/content/websiteUpdates';
 
@@ -206,7 +208,7 @@ describe('Home page website update log', () => {
   });
 
   it('shows one v1.3.0 methodology announcement with the nine historical entries', () => {
-    render(<WebsiteUpdates updates={websiteUpdates} />);
+    render(<WebsiteUpdates updates={websiteUpdatesForView(false)} />);
 
     const region = screen.getByRole('region', { name: 'Latest Updates' });
     const [announcement] = within(region).getAllByRole('article');
@@ -225,5 +227,117 @@ describe('Home page website update log', () => {
     );
     fireEvent.click(within(region).getByText('Full update history'));
     expect(within(region).getAllByRole('article')).toHaveLength(10);
+  });
+
+  it('preserves the published update IDs and timestamps', () => {
+    expect(websiteUpdatesForView(false).map(({ id, publishedAt }) => [id, publishedAt])).toEqual([
+      ['development-methodology', '2026-12-06T22:33:22Z'],
+      ['first-physical-bench-test-rig', '2026-12-05T20:25:19Z'],
+      ['simulator-lap-timing', '2026-12-05T18:22:48Z'],
+      ['visitor-statistics', '2026-12-05T08:19:29Z'],
+      ['engineering-journey', '2026-12-05T07:13:38Z'],
+      ['software-development-milestone', '2026-12-04T21:28:42Z'],
+      ['pt-orbital', '2026-12-04T20:51:35Z'],
+      ['first-embedded-firmware', '2026-12-03T16:51:21Z'],
+      ['accuracy-explorer', '2026-12-02T20:59:58Z'],
+      ['website-launch', '2026-12-01T12:02:04Z'],
+    ]);
+  });
+
+  it('shows a single unpublished hardware announcement with the milestone date and review links', () => {
+    render(<WebsiteUpdates updates={websiteUpdatesForView(true)} />);
+    expect(websiteUpdates.filter(({ publishedAt }) => publishedAt === null)).toHaveLength(1);
+    const [announcement] = screen.getAllByRole('article');
+    if (!announcement) throw new Error('Expected the hardware announcement');
+    const article = within(announcement);
+    expect(
+      article.getByRole('heading', { name: /^v1\.3\.1 – A Christmas Milestone/ }),
+    ).toBeVisible();
+    expect(article.getByText('Unpublished preview')).toBeVisible();
+    expect(announcement.querySelectorAll('time')).toHaveLength(1);
+    expect(article.getByText('25 December 2026')).toHaveAttribute('datetime', '2026-12-25');
+    expect(
+      article.getByRole('link', { name: 'Explore our development and verification methodology' }),
+    ).toHaveAttribute('href', '#/methodology');
+    expect(
+      article.getByRole('link', { name: 'See the current Engineering Journey stage' }),
+    ).toHaveAttribute('href', '#/development?section=current-stage');
+    fireEvent.click(screen.getByText('Full update history'));
+    expect(screen.getAllByRole('article')).toHaveLength(11);
+  });
+
+  it('limits the claims to the initial transmission and the verified single-packet bench recording', () => {
+    const [announcement] = websiteUpdatesForView(true);
+    const copy = JSON.stringify(announcement);
+    expect(copy).toContain('On 24 December 2026');
+    expect(copy).toContain('An incomplete configuration record prevented full verification');
+    expect(copy).toContain('on 25 December, producing the first complete, verified recording');
+    expect(copy).toContain('sent one UWB packet');
+    expect(copy).toContain('identical 24-byte data');
+    expect(copy).toContain('13 data frames');
+    expect(copy).toContain('three independent clocks');
+    expect(copy).toMatch(
+      /Long-duration reliability,.+operational detection latency still require validation/,
+    );
+    expect(copy).toMatch(
+      /Outdoor and airborne performance,.+competition readiness also remain open/,
+    );
+    expect(copy).not.toMatch(
+      /13 (?:UWB )?packets|100% (?:packet|reliability)|(?:validated|measured) TDoA|certified|competition[- ]ready/i,
+    );
+  });
+});
+
+describe('Physical UWB milestone in the Engineering Journey', () => {
+  it('marks bench testing current and adds a dated achievement linked to the announcement', () => {
+    render(<EngineeringJourney />);
+    const current = screen.getByRole('listitem', { current: 'step' });
+    expect(
+      within(current).getByRole('heading', { name: 'Hardware Integration & Bench Testing' }),
+    ).toBeVisible();
+    expect(within(current).getByText('In progress')).toBeVisible();
+    const supporting = screen.getByRole('region', { name: 'Supporting achievements' });
+    const hardware = within(supporting)
+      .getAllByRole('article')
+      .find((entry) =>
+        within(entry).queryByRole('heading', { name: 'First Verified Physical UWB Communication' }),
+      );
+    if (!hardware) throw new Error('Expected the physical UWB achievement');
+    expect(within(hardware).getByText('25 December 2026')).toHaveAttribute(
+      'datetime',
+      '2026-12-25',
+    );
+    expect(
+      within(hardware).getByRole('link', { name: 'Read the Christmas milestone announcement' }),
+    ).toHaveAttribute('href', '#/?section=website-update-first-verified-physical-uwb');
+  });
+
+  it('retains the original supporting achievements and the dated rig announcement link', () => {
+    render(<EngineeringJourney />);
+    const supporting = screen.getByRole('region', { name: 'Supporting achievements' });
+    expect(
+      within(supporting)
+        .getAllByRole('heading', { level: 4 })
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      'First Verified Physical UWB Communication',
+      'Public Race Simulator',
+      'Portable Firmware Core',
+      'Virtual Hardware Lab',
+      'Guided Hardware Test Environment',
+      'PylonTrack Accuracy Explorer',
+      'Public Website & Project Communication',
+      'Official PT Orbital Visual Identity',
+    ]);
+    expect(
+      screen.getByRole('heading', { name: 'First Physical Bench Test Rig Assembled' }),
+    ).toBeVisible();
+    expect(screen.getByText('5 December 2026', { exact: true })).toHaveAttribute(
+      'datetime',
+      '2026-12-05',
+    );
+    expect(
+      screen.getByRole('link', { name: 'Read the bench-test rig announcement' }),
+    ).toHaveAttribute('href', '#/?section=website-update-first-physical-bench-test-rig');
   });
 });

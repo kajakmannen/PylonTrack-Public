@@ -7,15 +7,11 @@ import { SectionHeading } from '../components/ui/Typography';
 import { ButtonLink } from '../components/ui/Button';
 import { hrefFor } from '../lib/router';
 
-import { benchTestRigUpdateId } from '../content/benchTestRig';
 import { developmentPhases, milestones, nextMajorMilestone } from '../content/milestones';
+import { physicalUwbMilestone } from '../content/physicalUwb';
 import { developmentUpdates } from '../content/updates';
-import { websiteUpdatesForView } from '../content/websiteUpdates';
 
 const sectionClass = 'mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20';
-const showAssembledRig = websiteUpdatesForView(import.meta.env.DEV).some(
-  ({ id }) => id === benchTestRigUpdateId,
-);
 
 export function DevelopmentPage() {
   return (
@@ -34,13 +30,10 @@ export function DevelopmentPage() {
 
       <section className={sectionClass} aria-labelledby="status-heading">
         <SectionHeading
+          id="status-heading"
           eyebrow="Current position"
-          title="What is complete and what is not"
-          description={
-            showAssembledRig
-              ? 'The mechanical bench test rig has been manufactured and assembled. UWB electronics integration and physical hardware validation are planned.'
-              : 'Completed items so far are conceptual and software work. Physical hardware validation is planned and has not been completed.'
-          }
+          title="Physical bench testing"
+          description={physicalUwbMilestone.status}
         />
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <div className="surface-panel rounded-[var(--radius-panel)] border border-graphite-700 p-6">
@@ -49,10 +42,9 @@ export function DevelopmentPage() {
               {nextMajorMilestone}
             </p>
           </div>
-          <DisclaimerPanel title="Not physical validation">
-            {showAssembledRig
-              ? 'The public simulator demonstrates the timing and judging workflow in software. The assembled rig is a mechanical milestone. Physical UWB bench testing and flight validation are planned.'
-              : 'The public simulator is a software demonstration. Nothing on this page shows that the physical system has been built, tested on the bench, or flown. No regulatory approval is claimed.'}
+          <DisclaimerPanel title="Scope of bench testing">
+            The verified recording covers one indoor transmission. Operational judging accuracy,
+            outdoor performance and airborne operation remain unvalidated.
           </DisclaimerPanel>
         </div>
       </section>

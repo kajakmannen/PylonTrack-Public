@@ -22,6 +22,12 @@ Website v1.3.0 adds Development Methodology with the approved Baseline 001 audit
 calculator. The candidate passed all 17 owner acceptance checks, including 12 Gate G2 checks
 and five provider-neutral presentation checks. The owner authorised Gate G3 publication.
 
+## WP-WEB-HW01
+
+Website v1.3.1 records the Christmas UWB communication milestone and moves the Engineering Journey
+to Hardware Integration & Bench Testing. The engineering milestone is dated 25 December 2026.
+The owner passed all six acceptance checks and authorised publication to GitHub Pages.
+
 ## Open items for owner
 
 - Website v1.2.4 passed all nine owner acceptance checks. The owner approved release to GitHub Pages.

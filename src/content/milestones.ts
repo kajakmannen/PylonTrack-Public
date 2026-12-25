@@ -42,7 +42,7 @@ export const developmentPhases: readonly DevelopmentPhase[] = [
   },
 ];
 
-export const nextMajorMilestone = 'UWB prototype development and bench testing';
+export const nextMajorMilestone = 'Repeated UWB transmission and receiver clock compensation';
 
 export const milestones: readonly Milestone[] = [
   {
@@ -67,7 +67,8 @@ export const milestones: readonly Milestone[] = [
     phaseId: 'hardware-firmware',
     title: 'Firmware development',
     status: 'in-progress',
-    summary: 'Firmware development is underway. No physical timing results are published.',
+    summary:
+      'Custom-developed firmware demonstrated single-packet UWB communication on the bench. Firmware development continues.',
     featured: true,
   },
   {
@@ -103,8 +104,9 @@ export const milestones: readonly Milestone[] = [
     id: 'bench-testing',
     phaseId: 'prototype-bench',
     title: 'Bench testing',
-    status: 'planned',
-    summary: 'Planned. No bench results are published yet.',
+    status: 'in-progress',
+    summary:
+      'The Christmas Day indoor communication test produced a complete verified recording. Timing and repeatability measurements are upcoming.',
   },
   {
     id: 'initial-flight-testing',

@@ -9,6 +9,7 @@ import { WebsiteUpdates } from '../components/ui/WebsiteUpdates';
 import { milestones, nextMajorMilestone } from '../content/milestones';
 import { externalLinks } from '../content/links';
 import { projectInfo, siteConfig } from '../content/site';
+import { physicalUwbMilestone } from '../content/physicalUwb';
 import { websiteUpdatesForView } from '../content/websiteUpdates';
 import { hrefFor } from '../lib/router';
 import type { ReactNode } from 'react';
@@ -210,7 +211,12 @@ export function HomePage() {
 
       <section className={sectionBorder} aria-labelledby="milestones-heading">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <SectionHeading eyebrow="Development" title="Current milestones" />
+          <SectionHeading
+            id="milestones-heading"
+            eyebrow="Physical bench testing"
+            title="Current milestones"
+            description={physicalUwbMilestone.status}
+          />
           <div className="-ml-4 flex sm:ml-0">
             <ButtonLink href={hrefFor('/development')} variant="ghost">
               Full development dashboard →

@@ -75,11 +75,11 @@ const statusCards = [
   },
   {
     title: 'Firmware development',
-    body: 'Initial firmware and software-based verification are underway. Firmware has not been validated on physical hardware.',
+    body: 'Custom-developed firmware sent one UWB packet in a controlled indoor test. Two independent receivers received identical data.',
   },
   {
-    title: 'Future physical validation',
-    body: 'Hardware procurement, prototype assembly, bench testing and flight testing are planned.',
+    title: 'Physical bench testing',
+    body: 'The Christmas Day indoor test produced a complete verified recording. Repeated transmission, receiver clock compensation and controlled timing measurements are next.',
   },
 ];
 
@@ -172,7 +172,7 @@ export function TechnologyPage() {
         <SectionHeading
           eyebrow="Development status"
           title="Concept, simulation and validation"
-          description="Each part of the work has a different status. Only the concept and software demonstration are complete."
+          description="The physical system is in bench testing. The initial result establishes single-packet communication under controlled indoor conditions."
         />
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {statusCards.map((card) => (
@@ -195,7 +195,8 @@ export function TechnologyPage() {
             detection methods.
           </li>
           <li>
-            No measured results, physical test data or performance figures are published here.
+            Physical judging accuracy, outdoor performance and airborne operation remain subjects
+            for future testing.
           </li>
           <li>
             The simulator does not constitute physical hardware validation and does not implement

@@ -11,6 +11,7 @@ import { PhotoGallery } from './PhotoGallery';
 
 function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; featured?: boolean }) {
   const { details } = update;
+  const links = [update.link, ...(update.relatedLinks ?? [])].filter((link) => link !== undefined);
 
   return (
     <li
@@ -38,6 +39,14 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
             </span>
           )}
         </div>
+        {update.milestoneDate && (
+          <p className="text-xs text-graphite-300">
+            Engineering milestone ·{' '}
+            <time dateTime={update.milestoneDate} className="tabular-nums">
+              {formatPublicationDate(update.milestoneDate)}
+            </time>
+          </p>
+        )}
         <p className="max-w-3xl text-sm leading-relaxed text-graphite-300">{update.description}</p>
         {details && (
           <div className="max-w-3xl space-y-2 text-sm leading-relaxed text-graphite-300">
@@ -72,6 +81,9 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
                 )}
               </div>
             )}
+            {details.closingTitle && (
+              <h4 className="font-semibold text-graphite-100">{details.closingTitle}</h4>
+            )}
             {details.closing.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -85,14 +97,19 @@ function UpdateEntry({ update, featured = false }: { update: WebsiteUpdate; feat
             <PhotoGallery photos={update.photos} />
           </div>
         ) : null}
-        {update.link && (
-          <a
-            href={hrefFor(update.link.path, update.link.section)}
-            className="inline-flex items-center gap-1 text-sm font-medium text-signal-cyan underline-offset-4 hover:underline"
-          >
-            {update.link.label}
-            <ArrowUpRight aria-hidden="true" className="size-3.5" />
-          </a>
+        {links.length > 0 && (
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {links.map(({ path, section, label }) => (
+              <a
+                key={hrefFor(path, section)}
+                href={hrefFor(path, section)}
+                className="inline-flex items-center gap-1 text-sm font-medium text-signal-cyan underline-offset-4 hover:underline"
+              >
+                {label}
+                <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+              </a>
+            ))}
+          </div>
         )}
       </article>
     </li>

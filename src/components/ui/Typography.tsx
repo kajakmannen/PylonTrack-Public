@@ -5,6 +5,7 @@ interface SectionHeadingProps {
   eyebrow?: string;
   title: string;
   description?: string;
+  children?: ReactNode;
   align?: 'left' | 'center';
 }
 
@@ -13,6 +14,7 @@ export function SectionHeading({
   eyebrow,
   title,
   description,
+  children,
   align = 'left',
 }: SectionHeadingProps) {
   const alignment = align === 'center' ? 'text-center items-center' : 'items-start';
@@ -26,6 +28,7 @@ export function SectionHeading({
         {title}
       </h2>
       {description && <p className="max-w-2xl text-graphite-300">{description}</p>}
+      {children}
     </div>
   );
 }

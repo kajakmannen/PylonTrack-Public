@@ -21,6 +21,9 @@ import { SectionHeading } from './Typography';
 import { PhotoGallery } from './PhotoGallery';
 
 const visibleUpdates = websiteUpdatesForView(import.meta.env.DEV);
+const visibleAchievements = journeyAchievements.filter(
+  ({ updateId }) => !updateId || visibleUpdates.some(({ id }) => id === updateId),
+);
 
 /** Top-down F3D-style silhouette, nose towards +x, centred on the origin. */
 const AIRCRAFT_PATH =
@@ -363,8 +366,15 @@ export function EngineeringJourney() {
       <SectionHeading
         id="journey-heading"
         title="The Engineering Journey"
-        description="PylonTrack has progressed through modelling, software development and virtual verification. Work is now focused on preparing for physical UWB integration, laboratory measurements and flight testing. Real-world UWB measurement performance remains to be validated."
-      />
+        description="PylonTrack has progressed from modelling, software development and virtual verification to its first verified physical UWB communication. Controlled bench measurements are the next step towards validating timing and judging performance."
+      >
+        <p className="max-w-2xl text-graphite-300">
+          The Engineering Journey illustrates the overall progression of PylonTrack. Several
+          engineering workstreams remain active in parallel as the project advances. The aircraft
+          indicates the current primary development phase, while individual stage statuses reflect
+          the maturity and ongoing activities within each engineering area.
+        </p>
+      </SectionHeading>
       <a
         className="mt-4 inline-flex min-h-11 items-center gap-2 font-medium text-signal-cyan hover:underline"
         href={hrefFor('/development', 'current-stage')}
@@ -403,12 +413,19 @@ export function EngineeringJourney() {
           Supporting achievements
         </h3>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {journeyAchievements.map(({ title, status, summary, points, link }) => (
+          {visibleAchievements.map(({ title, status, summary, completedOn, points, link }) => (
             <article
               key={title}
               className="surface-panel rounded-panel border border-graphite-700 p-4"
             >
-              <p className="text-xs font-medium text-signal-cyan">{status}</p>
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs">
+                <span className="font-medium text-signal-cyan">{status}</span>
+                {completedOn && (
+                  <time dateTime={completedOn} className="text-graphite-300">
+                    {formatPublicationDate(completedOn)}
+                  </time>
+                )}
+              </p>
               <h4 className="font-display mt-1 text-base font-semibold text-graphite-50">
                 {title}
               </h4>
@@ -422,7 +439,7 @@ export function EngineeringJourney() {
               )}
               {link && (
                 <a
-                  href={hrefFor(link.path)}
+                  href={hrefFor(link.path, link.section)}
                   className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-signal-cyan hover:underline"
                 >
                   {link.label}

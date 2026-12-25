@@ -54,6 +54,7 @@ test('home page renders under the GitHub Pages base path', async ({ page }) => {
   await page.goto('./');
   await expect(page).toHaveTitle(/Home/);
   await expect(page.getByRole('heading', { level: 1, name: /High-speed racing/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /A Christmas Milestone/ })).toHaveCount(0);
 
   const scripts = await page.locator('script[type="module"]').getAttribute('src');
   expect(scripts).toContain('/PylonTrack-Public/assets/');
@@ -107,7 +108,10 @@ test('development dashboard shows milestone statuses and separates physical vali
   await expect(
     page.getByRole('heading', { name: 'Physical PylonTrack development' }),
   ).toBeVisible();
-  await expect(page.getByText('Not physical validation')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Physical bench testing' })).toBeVisible();
+  await expect(
+    page.getByText('The verified recording covers one indoor transmission.', { exact: false }),
+  ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Hardware and firmware development' }),
   ).toBeVisible();
@@ -120,13 +124,24 @@ test('Engineering Journey deep links focus the journey and keep the current mark
   await page.goto('./#/development?section=engineering-journey');
   const journey = page.getByRole('region', { name: 'The Engineering Journey' });
   await expect(journey).toBeFocused();
+  await expect(
+    journey.getByText('Several engineering workstreams remain active in parallel', {
+      exact: false,
+    }),
+  ).toBeVisible();
+  const preparation = journey.getByRole('listitem').filter({
+    has: page.getByRole('heading', { name: 'Hardware & Mechanical Preparation' }),
+  });
+  await expect(preparation.getByText('Established', { exact: true })).toBeVisible();
+  await expect(preparation).toContainText('The initial UWB development hardware is available');
   await journey.getByRole('link', { name: 'Jump to the current stage' }).click();
   const current = journey.locator('[aria-current="step"]');
   await expect(current).toBeFocused();
   await expect(
-    current.getByRole('heading', { name: 'Hardware & Mechanical Preparation' }),
+    current.getByRole('heading', { name: 'Hardware Integration & Bench Testing' }),
   ).toBeVisible();
   await expect(current.getByText('CURRENT STAGE')).toBeVisible();
+  await expect(current.getByText('In progress', { exact: true })).toBeVisible();
   await expect(current.locator('svg')).toBeInViewport();
   await expect(journey.getByRole('link', { name: 'Open the race simulator' })).toHaveAttribute(
     'href',
@@ -324,5 +339,9 @@ test('navigation adapts to the viewport', async ({ page }, testInfo) => {
   } else {
     await expect(primaryNav).toBeVisible();
     await expect(menuButton).toBeHidden();
+    const linkBounds = await primaryNav.getByRole('link').last().boundingBox();
+    const viewport = page.viewportSize();
+    if (!linkBounds || !viewport) throw new Error('Expected desktop navigation and a viewport');
+    expect(linkBounds.x + linkBounds.width).toBeLessThanOrEqual(viewport.width);
   }
 });

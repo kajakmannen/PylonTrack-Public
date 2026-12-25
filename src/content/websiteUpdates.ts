@@ -1,5 +1,8 @@
 import type { AppPath, ProjectPhoto } from '../types/content';
 import { benchTestRigPhotos, benchTestRigUpdateId } from './benchTestRig';
+import { physicalUwbMilestone } from './physicalUwb';
+
+type UpdateLink = { path: AppPath; label: string; section?: string };
 
 export interface WebsiteUpdate {
   id: string;
@@ -11,6 +14,7 @@ export interface WebsiteUpdate {
     highlightsTitle?: string;
     highlights?: readonly string[];
     figures?: readonly { value: string; label: string }[];
+    closingTitle?: string;
     closing: readonly string[];
     validationStatus?: string;
     showLogo?: boolean;
@@ -18,11 +22,49 @@ export interface WebsiteUpdate {
   // Use an ISO timestamp with an offset for releases, an ISO date for historical entries
   // with an unknown time, or null until publication.
   publishedAt: string | null;
+  milestoneDate?: string;
   photos?: readonly ProjectPhoto[];
-  link?: { path: AppPath; label: string; section?: string };
+  link?: UpdateLink;
+  relatedLinks?: readonly UpdateLink[];
 }
 
 export const websiteUpdates: readonly WebsiteUpdate[] = [
+  {
+    id: physicalUwbMilestone.updateId,
+    version: '1.3.1',
+    headline: 'A Christmas Milestone – First Verified Physical UWB Communication',
+    milestoneDate: physicalUwbMilestone.completedOn,
+    description:
+      'After software development, simulation, firmware engineering and mechanical preparation, PylonTrack demonstrated its first physical ultra-wideband (UWB) communication using custom-developed firmware.',
+    details: {
+      introduction:
+        'On 24 December 2026, the aircraft transmitter sent one UWB packet. Both independent receivers captured identical data and recorded native hardware reception timestamps. An incomplete configuration record prevented full verification of that recording. PylonTrack corrected the configuration record for a repeat test in a controlled indoor setting on 25 December, producing the first complete, verified recording from all three units.',
+      highlightsTitle: 'What the Christmas Day test verified',
+      highlights: [
+        'The aircraft transmitter sent one UWB packet. Receiver A and Receiver B received identical 24-byte data.',
+        'The transmitter and both receivers recorded native 40-bit hardware timestamps on three independent clocks.',
+        'The recording contained 13 data frames with no malformed, quarantined, corrupt or duplicate frames and no recorded losses.',
+        'The recording captured the controlled end of the transmission sequence.',
+      ],
+      closingTitle: 'From virtual engineering to physical validation',
+      closing: [
+        'The single-packet bench test verified the communication chain from the aircraft transmitter to both receivers. The next steps are repeated packet transmission, receiver clock compensation, timing analysis and controlled measurements using the assembled mechanical test rig.',
+        'Long-duration reliability, multi-aircraft communication, clock synchronisation and compensation accuracy, physical time difference of arrival (TDoA), judging-plane detection, positioning accuracy and operational detection latency still require validation. Outdoor and airborne performance, RF emissions compliance, independent verification of RF shutdown safety and competition readiness also remain open.',
+      ],
+    },
+    publishedAt: null,
+    link: {
+      path: '/methodology',
+      label: 'Explore our development and verification methodology',
+    },
+    relatedLinks: [
+      {
+        path: '/development',
+        section: 'current-stage',
+        label: 'See the current Engineering Journey stage',
+      },
+    ],
+  },
   {
     id: 'development-methodology',
     version: '1.3.0',

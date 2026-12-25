@@ -4,6 +4,7 @@ import {
   benchTestRigOverview,
   benchTestRigUpdateId,
 } from './benchTestRig';
+import { physicalUwbMilestone } from './physicalUwb';
 
 export interface JourneyStage {
   readonly id: string;
@@ -53,20 +54,19 @@ const stages = [
     title: 'Embedded Firmware Development',
     status: 'In progress',
     summary:
-      'The first embedded PylonTrack firmware successfully compiled and linked for the selected UWB development kit. Software verification and reproducible builds give the project a starting point for running the firmware on the board.',
+      'The first embedded PylonTrack firmware successfully compiled and linked for the selected UWB development kit. Software verification and reproducible builds supported the move to physical hardware.',
     points: [
-      'Flashing, radio communication and physical timestamp acquisition remain to be demonstrated.',
+      'The initial single-packet bench test demonstrated radio communication and native hardware timestamp capture.',
     ],
   },
   {
     id: 'hardware-mechanical-preparation',
     title: 'Hardware & Mechanical Preparation',
-    status: 'In progress',
+    status: 'Established',
     summary:
-      'The immediate focus is preparing for physical UWB integration, laboratory measurements and later flight testing. Mechanical work covers adjustable receiver brackets, board mounts and supports for an aluminium-profile laboratory rig.',
+      'The initial UWB development hardware is available, and the mechanical bench-test rig has been assembled with adjustable receiver brackets, board mounts and supports. Initial indoor testing demonstrated physical UWB communication.',
     points: [
-      'The UWB kit is selected. Procurement preparation includes SDK access, licensing and regulatory clarification.',
-      'Physical UWB integration and measurement are upcoming work.',
+      'Further hardware procurement, mechanical development and regulatory work remain part of the project.',
     ],
     achievement: {
       title: 'First Physical Bench Test Rig Assembled',
@@ -80,11 +80,10 @@ const stages = [
   {
     id: 'bench-testing',
     title: 'Hardware Integration & Bench Testing',
-    status: 'Planned',
-    summary:
-      'Prepare the UWB kits for use on the adjustable rig, flash the embedded firmware and establish radio communication and physical timestamp acquisition.',
+    status: 'In progress',
+    summary: physicalUwbMilestone.status,
     points: [
-      'Check receiver positioning and synchronisation, collect static measurements and investigate repeatability.',
+      'Repeat packet transmission, develop receiver clock compensation and analyse timing with controlled measurements on the bench rig.',
       'Demonstrate an initial judging-plane crossing and characterise measurement uncertainty and detection latency.',
     ],
   },
@@ -131,7 +130,7 @@ const stages = [
 
 export type JourneyStageId = (typeof stages)[number]['id'];
 
-export const currentStageId: JourneyStageId = 'hardware-mechanical-preparation';
+export const currentStageId: JourneyStageId = 'bench-testing';
 
 export const engineeringJourney: readonly JourneyStage[] = stages.map((stage, index) => ({
   ...stage,
@@ -142,11 +141,26 @@ interface JourneyAchievement {
   readonly title: string;
   readonly status: string;
   readonly summary: string;
+  readonly completedOn?: string;
+  readonly updateId?: string;
   readonly points?: readonly string[];
-  readonly link?: { readonly path: AppPath; readonly label: string };
+  readonly link?: { readonly path: AppPath; readonly label: string; readonly section?: string };
 }
 
 export const journeyAchievements: readonly JourneyAchievement[] = [
+  {
+    title: 'First Verified Physical UWB Communication',
+    status: 'Completed',
+    completedOn: physicalUwbMilestone.completedOn,
+    updateId: physicalUwbMilestone.updateId,
+    summary:
+      'PylonTrack sent its first physical UWB packet on 24 December using custom-developed firmware. On 25 December, a controlled indoor test verified a complete recording from the aircraft transmitter and both independent receivers. Both receivers captured identical data and all three units recorded native hardware timestamps.',
+    link: {
+      path: '/',
+      section: `website-update-${physicalUwbMilestone.updateId}`,
+      label: 'Read the Christmas milestone announcement',
+    },
+  },
   {
     title: 'Public Race Simulator',
     status: 'Completed',
