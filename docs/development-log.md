@@ -208,3 +208,5 @@
   are next.
 - The owner passed all six acceptance checks, including the final Engineering Journey adjustment,
   and authorised publication.
+- First published on 25 December 2026 at 17:59:41 CET. The timestamp comes from the first
+  successful GitHub Pages deploy step.

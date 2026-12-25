@@ -52,7 +52,7 @@ export const websiteUpdates: readonly WebsiteUpdate[] = [
         'Long-duration reliability, multi-aircraft communication, clock synchronisation and compensation accuracy, physical time difference of arrival (TDoA), judging-plane detection, positioning accuracy and operational detection latency still require validation. Outdoor and airborne performance, RF emissions compliance, independent verification of RF shutdown safety and competition readiness also remain open.',
       ],
     },
-    publishedAt: null,
+    publishedAt: '2026-12-25T16:59:41Z',
     link: {
       path: '/methodology',
       label: 'Explore our development and verification methodology',

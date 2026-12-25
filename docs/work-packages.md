@@ -27,6 +27,7 @@ and five provider-neutral presentation checks. The owner authorised Gate G3 publ
 Website v1.3.1 records the Christmas UWB communication milestone and moves the Engineering Journey
 to Hardware Integration & Bench Testing. The engineering milestone is dated 25 December 2026.
 The owner passed all six acceptance checks and authorised publication to GitHub Pages.
+The first successful deployment completed on 25 December 2026 at 17:59:41 CET.
 
 ## Open items for owner
 

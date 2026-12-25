@@ -54,7 +54,11 @@ test('home page renders under the GitHub Pages base path', async ({ page }) => {
   await page.goto('./');
   await expect(page).toHaveTitle(/Home/);
   await expect(page.getByRole('heading', { level: 1, name: /High-speed racing/ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /A Christmas Milestone/ })).toHaveCount(0);
+  const announcement = page.locator('#website-update-first-verified-physical-uwb');
+  await expect(announcement).toHaveCount(1);
+  await expect(announcement.getByRole('heading', { name: /A Christmas Milestone/ })).toBeVisible();
+  await expect(announcement.locator('time[datetime="2026-12-25T16:59:41Z"]')).toBeVisible();
+  await expect(announcement.locator('time[datetime="2026-12-25"]')).toHaveText('25 December 2026');
 
   const scripts = await page.locator('script[type="module"]').getAttribute('src');
   expect(scripts).toContain('/PylonTrack-Public/assets/');
@@ -151,6 +155,14 @@ test('Engineering Journey deep links focus the journey and keep the current mark
     'href',
     '#/accuracy-explorer',
   );
+  const achievements = journey.getByRole('region', { name: 'Supporting achievements' });
+  const hardwareAchievement = achievements.getByRole('article').filter({
+    has: page.getByRole('heading', { name: 'First Verified Physical UWB Communication' }),
+  });
+  await expect(hardwareAchievement.locator('time')).toHaveAttribute('datetime', '2026-12-25');
+  await expect(
+    hardwareAchievement.getByRole('link', { name: 'Read the Christmas milestone announcement' }),
+  ).toHaveAttribute('href', '#/?section=website-update-first-verified-physical-uwb');
 });
 
 test('simulator starts the preparation countdown and shows the timing table', async ({ page }) => {

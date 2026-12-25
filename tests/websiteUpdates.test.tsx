@@ -9,6 +9,9 @@ import {
   type WebsiteUpdate,
 } from '../src/content/websiteUpdates';
 
+const hardwareUpdateId = 'first-verified-physical-uwb';
+const hardwarePublishedAt = '2026-12-25T16:59:41Z';
+
 const latestRelease: WebsiteUpdate = {
   id: 'latest-release',
   headline: 'Latest test release',
@@ -208,7 +211,10 @@ describe('Home page website update log', () => {
   });
 
   it('shows one v1.3.0 methodology announcement with the nine historical entries', () => {
-    render(<WebsiteUpdates updates={websiteUpdatesForView(false)} />);
+    const historicalUpdates = websiteUpdatesForView(false).filter(
+      ({ id }) => id !== hardwareUpdateId,
+    );
+    render(<WebsiteUpdates updates={historicalUpdates} />);
 
     const region = screen.getByRole('region', { name: 'Latest Updates' });
     const [announcement] = within(region).getAllByRole('article');
@@ -231,6 +237,7 @@ describe('Home page website update log', () => {
 
   it('preserves the published update IDs and timestamps', () => {
     expect(websiteUpdatesForView(false).map(({ id, publishedAt }) => [id, publishedAt])).toEqual([
+      [hardwareUpdateId, hardwarePublishedAt],
       ['development-methodology', '2026-12-06T22:33:22Z'],
       ['first-physical-bench-test-rig', '2026-12-05T20:25:19Z'],
       ['simulator-lap-timing', '2026-12-05T18:22:48Z'],
@@ -244,17 +251,21 @@ describe('Home page website update log', () => {
     ]);
   });
 
-  it('shows a single unpublished hardware announcement with the milestone date and review links', () => {
-    render(<WebsiteUpdates updates={websiteUpdatesForView(true)} />);
-    expect(websiteUpdates.filter(({ publishedAt }) => publishedAt === null)).toHaveLength(1);
+  it('shows a single published hardware announcement with distinct dates and its links', () => {
+    const publishedUpdates = websiteUpdatesForView(false);
+    render(<WebsiteUpdates updates={publishedUpdates} />);
+    expect(publishedUpdates.filter(({ id }) => id === hardwareUpdateId)).toHaveLength(1);
     const [announcement] = screen.getAllByRole('article');
     if (!announcement) throw new Error('Expected the hardware announcement');
     const article = within(announcement);
     expect(
       article.getByRole('heading', { name: /^v1\.3\.1 – A Christmas Milestone/ }),
     ).toBeVisible();
-    expect(article.getByText('Unpublished preview')).toBeVisible();
-    expect(announcement.querySelectorAll('time')).toHaveLength(1);
+    expect(article.getByText(formatPublicationDate(hardwarePublishedAt))).toHaveAttribute(
+      'datetime',
+      hardwarePublishedAt,
+    );
+    expect(announcement.querySelectorAll('time')).toHaveLength(2);
     expect(article.getByText('25 December 2026')).toHaveAttribute('datetime', '2026-12-25');
     expect(
       article.getByRole('link', { name: 'Explore our development and verification methodology' }),
